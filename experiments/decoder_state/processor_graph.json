@@ -1,0 +1,3460 @@
+[
+  {
+    "name": "processor_0_res_1_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "encoder_2_maxpooling/MaxPool:0"
+    ],
+    "output": "processor_0_res_1_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_0_res_1_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_0_res_1_1_conv/Conv2D:0"
+    ],
+    "output": "processor_0_res_1_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_0_res_1_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_0_res_1_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_0_res_1_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_0_res_1_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_0_res_1_1_relu/Relu:0"
+    ],
+    "output": "processor_0_res_1_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_0_res_1_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_0_res_1_2_conv/Conv2D:0"
+    ],
+    "output": "processor_0_res_1_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_0_res_1_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_0_res_1_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_0_res_1_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_0_res_1_2_lnorm/batchnorm/add_1:0",
+      "processor_0_res_1_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_0_res_1_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_0_res_1_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_0_res_1_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_0_res_1_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_0_res_1_film_multiply/mul:0",
+      "processor_0_res_1_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_0_res_1_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_0_res_1_film_add/add:0"
+    ],
+    "output": "processor_0_res_1_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_0_res_1_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_0_res_1_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_0_res_1_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_0_res_1_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_0_res_1_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_0_res_1_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_0_res_1_film_add/add:0",
+      "processor_0_res_1_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_0_res_1_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_0_res_1_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_0_res_1_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_0_res_1_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_0_res_1_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_0_res_1_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_0_res_1_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_0_res_1_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_0_res_1_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_0_res_1_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_0_res_1_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_0_res_1_cbam_ch_mul/mul:0",
+      "processor_0_res_1_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_0_res_1_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_0_res_1_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_0_res_1_cbam_sp_mul/mul:0",
+      "encoder_2_maxpooling/MaxPool:0"
+    ],
+    "output": "processor_0_res_1_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_0_res_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_0_res_1_shortcut/add:0"
+    ],
+    "output": "processor_0_res_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_1_res_2_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_0_res_1_relu/Relu:0"
+    ],
+    "output": "processor_1_res_2_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_1_res_2_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_1_res_2_1_conv/Conv2D:0"
+    ],
+    "output": "processor_1_res_2_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_1_res_2_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_1_res_2_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_1_res_2_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_1_res_2_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_1_res_2_1_relu/Relu:0"
+    ],
+    "output": "processor_1_res_2_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_1_res_2_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_1_res_2_2_conv/Conv2D:0"
+    ],
+    "output": "processor_1_res_2_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_1_res_2_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_1_res_2_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_1_res_2_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_1_res_2_2_lnorm/batchnorm/add_1:0",
+      "processor_1_res_2_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_1_res_2_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_1_res_2_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_1_res_2_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_1_res_2_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_1_res_2_film_multiply/mul:0",
+      "processor_1_res_2_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_1_res_2_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_1_res_2_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_1_res_2_film_add/add:0"
+    ],
+    "output": "processor_1_res_2_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_1_res_2_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_1_res_2_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_1_res_2_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_1_res_2_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_1_res_2_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_1_res_2_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_1_res_2_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_1_res_2_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_1_res_2_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_1_res_2_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_1_res_2_film_add/add:0",
+      "processor_1_res_2_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_1_res_2_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_1_res_2_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_1_res_2_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_1_res_2_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_1_res_2_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_1_res_2_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_1_res_2_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_1_res_2_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_1_res_2_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_1_res_2_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_1_res_2_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_1_res_2_cbam_ch_mul/mul:0",
+      "processor_1_res_2_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_1_res_2_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_1_res_2_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_1_res_2_cbam_sp_mul/mul:0",
+      "processor_0_res_1_relu/Relu:0"
+    ],
+    "output": "processor_1_res_2_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_1_res_2_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_1_res_2_shortcut/add:0"
+    ],
+    "output": "processor_1_res_2_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_2_res_3_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_1_res_2_relu/Relu:0"
+    ],
+    "output": "processor_2_res_3_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_2_res_3_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_2_res_3_1_conv/Conv2D:0"
+    ],
+    "output": "processor_2_res_3_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_2_res_3_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_2_res_3_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_2_res_3_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_2_res_3_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_2_res_3_1_relu/Relu:0"
+    ],
+    "output": "processor_2_res_3_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_2_res_3_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_2_res_3_2_conv/Conv2D:0"
+    ],
+    "output": "processor_2_res_3_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_2_res_3_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_2_res_3_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_2_res_3_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_2_res_3_2_lnorm/batchnorm/add_1:0",
+      "processor_2_res_3_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_2_res_3_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_2_res_3_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_2_res_3_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_2_res_3_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_2_res_3_film_multiply/mul:0",
+      "processor_2_res_3_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_2_res_3_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_2_res_3_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_2_res_3_film_add/add:0"
+    ],
+    "output": "processor_2_res_3_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_2_res_3_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_2_res_3_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_2_res_3_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_2_res_3_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_2_res_3_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_2_res_3_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_2_res_3_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_2_res_3_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_2_res_3_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_2_res_3_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_2_res_3_film_add/add:0",
+      "processor_2_res_3_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_2_res_3_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_2_res_3_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_2_res_3_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_2_res_3_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_2_res_3_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_2_res_3_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_2_res_3_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_2_res_3_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_2_res_3_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_2_res_3_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_2_res_3_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_2_res_3_cbam_ch_mul/mul:0",
+      "processor_2_res_3_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_2_res_3_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_2_res_3_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_2_res_3_cbam_sp_mul/mul:0",
+      "processor_1_res_2_relu/Relu:0"
+    ],
+    "output": "processor_2_res_3_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_2_res_3_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_2_res_3_shortcut/add:0"
+    ],
+    "output": "processor_2_res_3_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_3_res_4_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_2_res_3_relu/Relu:0"
+    ],
+    "output": "processor_3_res_4_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_3_res_4_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_3_res_4_1_conv/Conv2D:0"
+    ],
+    "output": "processor_3_res_4_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_3_res_4_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_3_res_4_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_3_res_4_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_3_res_4_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_3_res_4_1_relu/Relu:0"
+    ],
+    "output": "processor_3_res_4_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_3_res_4_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_3_res_4_2_conv/Conv2D:0"
+    ],
+    "output": "processor_3_res_4_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_3_res_4_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_3_res_4_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_3_res_4_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_3_res_4_2_lnorm/batchnorm/add_1:0",
+      "processor_3_res_4_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_3_res_4_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_3_res_4_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_3_res_4_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_3_res_4_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_3_res_4_film_multiply/mul:0",
+      "processor_3_res_4_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_3_res_4_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_3_res_4_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_3_res_4_film_add/add:0"
+    ],
+    "output": "processor_3_res_4_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_3_res_4_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_3_res_4_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_3_res_4_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_3_res_4_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_3_res_4_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_3_res_4_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_3_res_4_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_3_res_4_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_3_res_4_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_3_res_4_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_3_res_4_film_add/add:0",
+      "processor_3_res_4_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_3_res_4_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_3_res_4_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_3_res_4_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_3_res_4_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_3_res_4_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_3_res_4_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_3_res_4_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_3_res_4_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_3_res_4_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_3_res_4_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_3_res_4_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_3_res_4_cbam_ch_mul/mul:0",
+      "processor_3_res_4_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_3_res_4_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_3_res_4_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_3_res_4_cbam_sp_mul/mul:0",
+      "processor_2_res_3_relu/Relu:0"
+    ],
+    "output": "processor_3_res_4_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_3_res_4_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_3_res_4_shortcut/add:0"
+    ],
+    "output": "processor_3_res_4_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_4_res_5_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_3_res_4_relu/Relu:0"
+    ],
+    "output": "processor_4_res_5_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_4_res_5_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_4_res_5_1_conv/Conv2D:0"
+    ],
+    "output": "processor_4_res_5_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_4_res_5_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_4_res_5_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_4_res_5_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_4_res_5_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_4_res_5_1_relu/Relu:0"
+    ],
+    "output": "processor_4_res_5_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_4_res_5_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_4_res_5_2_conv/Conv2D:0"
+    ],
+    "output": "processor_4_res_5_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_4_res_5_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_4_res_5_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_4_res_5_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_4_res_5_2_lnorm/batchnorm/add_1:0",
+      "processor_4_res_5_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_4_res_5_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_4_res_5_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_4_res_5_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_4_res_5_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_4_res_5_film_multiply/mul:0",
+      "processor_4_res_5_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_4_res_5_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_4_res_5_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_4_res_5_film_add/add:0"
+    ],
+    "output": "processor_4_res_5_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_4_res_5_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_4_res_5_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_4_res_5_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_4_res_5_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_4_res_5_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_4_res_5_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_4_res_5_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_4_res_5_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_4_res_5_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_4_res_5_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_4_res_5_film_add/add:0",
+      "processor_4_res_5_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_4_res_5_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_4_res_5_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_4_res_5_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_4_res_5_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_4_res_5_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_4_res_5_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_4_res_5_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_4_res_5_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_4_res_5_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_4_res_5_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_4_res_5_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_4_res_5_cbam_ch_mul/mul:0",
+      "processor_4_res_5_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_4_res_5_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_4_res_5_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_4_res_5_cbam_sp_mul/mul:0",
+      "processor_3_res_4_relu/Relu:0"
+    ],
+    "output": "processor_4_res_5_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_4_res_5_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_4_res_5_shortcut/add:0"
+    ],
+    "output": "processor_4_res_5_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_5_res_6_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_4_res_5_relu/Relu:0"
+    ],
+    "output": "processor_5_res_6_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_5_res_6_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_5_res_6_1_conv/Conv2D:0"
+    ],
+    "output": "processor_5_res_6_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_5_res_6_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_5_res_6_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_5_res_6_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_5_res_6_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_5_res_6_1_relu/Relu:0"
+    ],
+    "output": "processor_5_res_6_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_5_res_6_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_5_res_6_2_conv/Conv2D:0"
+    ],
+    "output": "processor_5_res_6_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_5_res_6_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_5_res_6_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_5_res_6_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_5_res_6_2_lnorm/batchnorm/add_1:0",
+      "processor_5_res_6_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_5_res_6_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_5_res_6_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_5_res_6_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_5_res_6_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_5_res_6_film_multiply/mul:0",
+      "processor_5_res_6_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_5_res_6_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_5_res_6_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_5_res_6_film_add/add:0"
+    ],
+    "output": "processor_5_res_6_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_5_res_6_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_5_res_6_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_5_res_6_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_5_res_6_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_5_res_6_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_5_res_6_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_5_res_6_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_5_res_6_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_5_res_6_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_5_res_6_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_5_res_6_film_add/add:0",
+      "processor_5_res_6_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_5_res_6_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_5_res_6_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_5_res_6_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_5_res_6_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_5_res_6_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_5_res_6_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_5_res_6_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_5_res_6_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_5_res_6_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_5_res_6_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_5_res_6_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_5_res_6_cbam_ch_mul/mul:0",
+      "processor_5_res_6_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_5_res_6_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_5_res_6_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_5_res_6_cbam_sp_mul/mul:0",
+      "processor_4_res_5_relu/Relu:0"
+    ],
+    "output": "processor_5_res_6_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_5_res_6_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_5_res_6_shortcut/add:0"
+    ],
+    "output": "processor_5_res_6_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_6_res_7_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_5_res_6_relu/Relu:0"
+    ],
+    "output": "processor_6_res_7_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_6_res_7_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_6_res_7_1_conv/Conv2D:0"
+    ],
+    "output": "processor_6_res_7_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_6_res_7_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_6_res_7_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_6_res_7_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_6_res_7_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_6_res_7_1_relu/Relu:0"
+    ],
+    "output": "processor_6_res_7_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_6_res_7_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_6_res_7_2_conv/Conv2D:0"
+    ],
+    "output": "processor_6_res_7_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_6_res_7_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_6_res_7_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_6_res_7_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_6_res_7_2_lnorm/batchnorm/add_1:0",
+      "processor_6_res_7_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_6_res_7_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_6_res_7_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_6_res_7_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_6_res_7_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_6_res_7_film_multiply/mul:0",
+      "processor_6_res_7_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_6_res_7_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_6_res_7_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_6_res_7_film_add/add:0"
+    ],
+    "output": "processor_6_res_7_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_6_res_7_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_6_res_7_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_6_res_7_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_6_res_7_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_6_res_7_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_6_res_7_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_6_res_7_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_6_res_7_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_6_res_7_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_6_res_7_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_6_res_7_film_add/add:0",
+      "processor_6_res_7_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_6_res_7_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_6_res_7_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_6_res_7_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_6_res_7_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_6_res_7_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_6_res_7_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_6_res_7_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_6_res_7_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_6_res_7_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_6_res_7_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_6_res_7_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_6_res_7_cbam_ch_mul/mul:0",
+      "processor_6_res_7_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_6_res_7_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_6_res_7_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_6_res_7_cbam_sp_mul/mul:0",
+      "processor_5_res_6_relu/Relu:0"
+    ],
+    "output": "processor_6_res_7_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_6_res_7_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_6_res_7_shortcut/add:0"
+    ],
+    "output": "processor_6_res_7_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_7_res_8_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_6_res_7_relu/Relu:0"
+    ],
+    "output": "processor_7_res_8_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_7_res_8_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_7_res_8_1_conv/Conv2D:0"
+    ],
+    "output": "processor_7_res_8_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_7_res_8_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_7_res_8_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_7_res_8_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_7_res_8_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_7_res_8_1_relu/Relu:0"
+    ],
+    "output": "processor_7_res_8_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_7_res_8_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_7_res_8_2_conv/Conv2D:0"
+    ],
+    "output": "processor_7_res_8_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_7_res_8_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_7_res_8_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_7_res_8_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_7_res_8_2_lnorm/batchnorm/add_1:0",
+      "processor_7_res_8_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_7_res_8_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_7_res_8_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_7_res_8_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_7_res_8_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_7_res_8_film_multiply/mul:0",
+      "processor_7_res_8_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_7_res_8_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_7_res_8_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_7_res_8_film_add/add:0"
+    ],
+    "output": "processor_7_res_8_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_7_res_8_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_7_res_8_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_7_res_8_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_7_res_8_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_7_res_8_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_7_res_8_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_7_res_8_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_7_res_8_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_7_res_8_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_7_res_8_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_7_res_8_film_add/add:0",
+      "processor_7_res_8_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_7_res_8_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_7_res_8_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_7_res_8_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_7_res_8_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_7_res_8_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_7_res_8_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_7_res_8_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_7_res_8_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_7_res_8_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_7_res_8_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_7_res_8_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_7_res_8_cbam_ch_mul/mul:0",
+      "processor_7_res_8_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_7_res_8_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_7_res_8_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_7_res_8_cbam_sp_mul/mul:0",
+      "processor_6_res_7_relu/Relu:0"
+    ],
+    "output": "processor_7_res_8_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_7_res_8_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_7_res_8_shortcut/add:0"
+    ],
+    "output": "processor_7_res_8_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_8_res_9_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_7_res_8_relu/Relu:0"
+    ],
+    "output": "processor_8_res_9_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_8_res_9_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_8_res_9_1_conv/Conv2D:0"
+    ],
+    "output": "processor_8_res_9_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_8_res_9_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_8_res_9_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_8_res_9_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_8_res_9_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_8_res_9_1_relu/Relu:0"
+    ],
+    "output": "processor_8_res_9_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_8_res_9_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_8_res_9_2_conv/Conv2D:0"
+    ],
+    "output": "processor_8_res_9_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_8_res_9_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_8_res_9_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_8_res_9_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_8_res_9_2_lnorm/batchnorm/add_1:0",
+      "processor_8_res_9_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_8_res_9_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_8_res_9_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_8_res_9_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_8_res_9_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_8_res_9_film_multiply/mul:0",
+      "processor_8_res_9_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_8_res_9_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_8_res_9_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_8_res_9_film_add/add:0"
+    ],
+    "output": "processor_8_res_9_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_8_res_9_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_8_res_9_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_8_res_9_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_8_res_9_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_8_res_9_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_8_res_9_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_8_res_9_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_8_res_9_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_8_res_9_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_8_res_9_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_8_res_9_film_add/add:0",
+      "processor_8_res_9_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_8_res_9_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_8_res_9_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_8_res_9_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_8_res_9_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_8_res_9_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_8_res_9_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_8_res_9_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_8_res_9_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_8_res_9_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_8_res_9_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_8_res_9_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_8_res_9_cbam_ch_mul/mul:0",
+      "processor_8_res_9_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_8_res_9_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_8_res_9_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_8_res_9_cbam_sp_mul/mul:0",
+      "processor_7_res_8_relu/Relu:0"
+    ],
+    "output": "processor_8_res_9_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_8_res_9_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_8_res_9_shortcut/add:0"
+    ],
+    "output": "processor_8_res_9_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_9_res_10_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_8_res_9_relu/Relu:0"
+    ],
+    "output": "processor_9_res_10_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_9_res_10_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_9_res_10_1_conv/Conv2D:0"
+    ],
+    "output": "processor_9_res_10_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_9_res_10_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_9_res_10_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_9_res_10_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_9_res_10_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_9_res_10_1_relu/Relu:0"
+    ],
+    "output": "processor_9_res_10_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_9_res_10_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_9_res_10_2_conv/Conv2D:0"
+    ],
+    "output": "processor_9_res_10_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_9_res_10_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_9_res_10_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_9_res_10_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_9_res_10_2_lnorm/batchnorm/add_1:0",
+      "processor_9_res_10_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_9_res_10_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_9_res_10_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_9_res_10_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_9_res_10_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_9_res_10_film_multiply/mul:0",
+      "processor_9_res_10_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_9_res_10_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_9_res_10_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_9_res_10_film_add/add:0"
+    ],
+    "output": "processor_9_res_10_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_9_res_10_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_9_res_10_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_9_res_10_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_9_res_10_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_9_res_10_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_9_res_10_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_9_res_10_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_9_res_10_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_9_res_10_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_9_res_10_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_9_res_10_film_add/add:0",
+      "processor_9_res_10_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_9_res_10_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_9_res_10_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_9_res_10_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_9_res_10_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_9_res_10_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_9_res_10_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_9_res_10_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_9_res_10_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_9_res_10_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_9_res_10_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_9_res_10_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_9_res_10_cbam_ch_mul/mul:0",
+      "processor_9_res_10_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_9_res_10_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_9_res_10_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_9_res_10_cbam_sp_mul/mul:0",
+      "processor_8_res_9_relu/Relu:0"
+    ],
+    "output": "processor_9_res_10_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_9_res_10_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_9_res_10_shortcut/add:0"
+    ],
+    "output": "processor_9_res_10_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_10_res_11_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_9_res_10_relu/Relu:0"
+    ],
+    "output": "processor_10_res_11_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_10_res_11_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_10_res_11_1_conv/Conv2D:0"
+    ],
+    "output": "processor_10_res_11_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_10_res_11_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_10_res_11_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_10_res_11_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_10_res_11_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_10_res_11_1_relu/Relu:0"
+    ],
+    "output": "processor_10_res_11_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_10_res_11_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_10_res_11_2_conv/Conv2D:0"
+    ],
+    "output": "processor_10_res_11_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_10_res_11_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_10_res_11_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_10_res_11_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_10_res_11_2_lnorm/batchnorm/add_1:0",
+      "processor_10_res_11_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_10_res_11_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_10_res_11_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_10_res_11_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_10_res_11_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_10_res_11_film_multiply/mul:0",
+      "processor_10_res_11_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_10_res_11_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_10_res_11_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_10_res_11_film_add/add:0"
+    ],
+    "output": "processor_10_res_11_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_10_res_11_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_10_res_11_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_10_res_11_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_10_res_11_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_10_res_11_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_10_res_11_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_10_res_11_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_10_res_11_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_10_res_11_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_10_res_11_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_10_res_11_film_add/add:0",
+      "processor_10_res_11_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_10_res_11_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_10_res_11_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_10_res_11_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_10_res_11_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_10_res_11_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_10_res_11_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_10_res_11_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_10_res_11_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_10_res_11_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_10_res_11_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_10_res_11_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_10_res_11_cbam_ch_mul/mul:0",
+      "processor_10_res_11_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_10_res_11_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_10_res_11_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_10_res_11_cbam_sp_mul/mul:0",
+      "processor_9_res_10_relu/Relu:0"
+    ],
+    "output": "processor_10_res_11_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_10_res_11_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_10_res_11_shortcut/add:0"
+    ],
+    "output": "processor_10_res_11_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_11_res_12_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_10_res_11_relu/Relu:0"
+    ],
+    "output": "processor_11_res_12_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_11_res_12_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_11_res_12_1_conv/Conv2D:0"
+    ],
+    "output": "processor_11_res_12_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_11_res_12_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_11_res_12_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_11_res_12_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_11_res_12_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_11_res_12_1_relu/Relu:0"
+    ],
+    "output": "processor_11_res_12_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_11_res_12_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_11_res_12_2_conv/Conv2D:0"
+    ],
+    "output": "processor_11_res_12_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_11_res_12_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_11_res_12_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_11_res_12_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_11_res_12_2_lnorm/batchnorm/add_1:0",
+      "processor_11_res_12_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_11_res_12_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_11_res_12_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_11_res_12_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_11_res_12_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_11_res_12_film_multiply/mul:0",
+      "processor_11_res_12_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_11_res_12_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_11_res_12_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_11_res_12_film_add/add:0"
+    ],
+    "output": "processor_11_res_12_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_11_res_12_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_11_res_12_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_11_res_12_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_11_res_12_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_11_res_12_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_11_res_12_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_11_res_12_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_11_res_12_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_11_res_12_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_11_res_12_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_11_res_12_film_add/add:0",
+      "processor_11_res_12_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_11_res_12_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_11_res_12_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_11_res_12_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_11_res_12_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_11_res_12_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_11_res_12_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_11_res_12_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_11_res_12_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_11_res_12_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_11_res_12_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_11_res_12_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_11_res_12_cbam_ch_mul/mul:0",
+      "processor_11_res_12_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_11_res_12_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_11_res_12_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_11_res_12_cbam_sp_mul/mul:0",
+      "processor_10_res_11_relu/Relu:0"
+    ],
+    "output": "processor_11_res_12_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_11_res_12_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_11_res_12_shortcut/add:0"
+    ],
+    "output": "processor_11_res_12_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_12_res_13_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_11_res_12_relu/Relu:0"
+    ],
+    "output": "processor_12_res_13_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_12_res_13_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_12_res_13_1_conv/Conv2D:0"
+    ],
+    "output": "processor_12_res_13_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_12_res_13_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_12_res_13_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_12_res_13_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_12_res_13_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_12_res_13_1_relu/Relu:0"
+    ],
+    "output": "processor_12_res_13_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_12_res_13_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_12_res_13_2_conv/Conv2D:0"
+    ],
+    "output": "processor_12_res_13_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_12_res_13_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_12_res_13_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_12_res_13_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_12_res_13_2_lnorm/batchnorm/add_1:0",
+      "processor_12_res_13_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_12_res_13_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_12_res_13_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_12_res_13_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_12_res_13_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_12_res_13_film_multiply/mul:0",
+      "processor_12_res_13_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_12_res_13_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_12_res_13_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_12_res_13_film_add/add:0"
+    ],
+    "output": "processor_12_res_13_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_12_res_13_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_12_res_13_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_12_res_13_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_12_res_13_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_12_res_13_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_12_res_13_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_12_res_13_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_12_res_13_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_12_res_13_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_12_res_13_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_12_res_13_film_add/add:0",
+      "processor_12_res_13_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_12_res_13_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_12_res_13_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_12_res_13_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_12_res_13_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_12_res_13_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_12_res_13_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_12_res_13_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_12_res_13_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_12_res_13_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_12_res_13_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_12_res_13_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_12_res_13_cbam_ch_mul/mul:0",
+      "processor_12_res_13_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_12_res_13_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_12_res_13_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_12_res_13_cbam_sp_mul/mul:0",
+      "processor_11_res_12_relu/Relu:0"
+    ],
+    "output": "processor_12_res_13_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_12_res_13_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_12_res_13_shortcut/add:0"
+    ],
+    "output": "processor_12_res_13_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_13_res_14_1_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_12_res_13_relu/Relu:0"
+    ],
+    "output": "processor_13_res_14_1_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_13_res_14_1_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_13_res_14_1_conv/Conv2D:0"
+    ],
+    "output": "processor_13_res_14_1_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_13_res_14_1_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_13_res_14_1_lnorm/batchnorm/add_1:0"
+    ],
+    "output": "processor_13_res_14_1_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  },
+  {
+    "name": "processor_13_res_14_2_conv",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_13_res_14_1_relu/Relu:0"
+    ],
+    "output": "processor_13_res_14_2_conv/Conv2D:0",
+    "config": {
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_13_res_14_2_lnorm",
+    "class": "LayerNormalization",
+    "inputs": [
+      "processor_13_res_14_2_conv/Conv2D:0"
+    ],
+    "output": "processor_13_res_14_2_lnorm/batchnorm/add_1:0",
+    "config": {
+      "axis": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "processor_13_res_14_film_gamma_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_13_res_14_film_gamma_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_13_res_14_film_multiply",
+    "class": "Multiply",
+    "inputs": [
+      "processor_13_res_14_2_lnorm/batchnorm/add_1:0",
+      "processor_13_res_14_film_gamma_dense/BiasAdd:0"
+    ],
+    "output": "processor_13_res_14_film_multiply/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_13_res_14_film_beta_dense",
+    "class": "Dense",
+    "inputs": [
+      "time_bn_relu_relu/Relu:0"
+    ],
+    "output": "processor_13_res_14_film_beta_dense/BiasAdd:0",
+    "config": {
+      "activation": "linear",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_13_res_14_film_add",
+    "class": "Add",
+    "inputs": [
+      "processor_13_res_14_film_multiply/mul:0",
+      "processor_13_res_14_film_beta_dense/BiasAdd:0"
+    ],
+    "output": "processor_13_res_14_film_add/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_13_res_14_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "inputs": [
+      "processor_13_res_14_film_add/add:0"
+    ],
+    "output": "processor_13_res_14_cbam_ch_avg_pool/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_13_res_14_cbam_ch_mlp_1",
+    "class": "Dense",
+    "inputs": [
+      "processor_13_res_14_cbam_ch_avg_pool/Mean:0"
+    ],
+    "output": "processor_13_res_14_cbam_ch_mlp_1/Relu:0",
+    "config": {
+      "activation": "relu",
+      "units": 16
+    }
+  },
+  {
+    "name": "processor_13_res_14_cbam_ch_mlp_2",
+    "class": "Dense",
+    "inputs": [
+      "processor_13_res_14_cbam_ch_mlp_1/Relu:0"
+    ],
+    "output": "processor_13_res_14_cbam_ch_mlp_2/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid",
+      "units": 256
+    }
+  },
+  {
+    "name": "processor_13_res_14_cbam_ch_reshape",
+    "class": "Reshape",
+    "inputs": [
+      "processor_13_res_14_cbam_ch_mlp_2/Sigmoid:0"
+    ],
+    "output": "processor_13_res_14_cbam_ch_reshape/Reshape:0",
+    "config": {}
+  },
+  {
+    "name": "processor_13_res_14_cbam_ch_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_13_res_14_film_add/add:0",
+      "processor_13_res_14_cbam_ch_reshape/Reshape:0"
+    ],
+    "output": "processor_13_res_14_cbam_ch_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_13_res_14_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "inputs": [
+      "processor_13_res_14_cbam_ch_mul/mul:0"
+    ],
+    "output": "processor_13_res_14_cbam_sp_avg/Mean:0",
+    "config": {}
+  },
+  {
+    "name": "processor_13_res_14_cbam_sp_conv7",
+    "class": "Conv2D",
+    "inputs": [
+      "processor_13_res_14_cbam_sp_avg/Mean:0"
+    ],
+    "output": "processor_13_res_14_cbam_sp_conv7/Conv2D:0",
+    "config": {
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "activation": "linear"
+    }
+  },
+  {
+    "name": "processor_13_res_14_cbam_sp_sigmoid",
+    "class": "Activation",
+    "inputs": [
+      "processor_13_res_14_cbam_sp_conv7/Conv2D:0"
+    ],
+    "output": "processor_13_res_14_cbam_sp_sigmoid/Sigmoid:0",
+    "config": {
+      "activation": "sigmoid"
+    }
+  },
+  {
+    "name": "processor_13_res_14_cbam_sp_mul",
+    "class": "Multiply",
+    "inputs": [
+      "processor_13_res_14_cbam_ch_mul/mul:0",
+      "processor_13_res_14_cbam_sp_sigmoid/Sigmoid:0"
+    ],
+    "output": "processor_13_res_14_cbam_sp_mul/mul:0",
+    "config": {}
+  },
+  {
+    "name": "processor_13_res_14_shortcut",
+    "class": "Add",
+    "inputs": [
+      "processor_13_res_14_cbam_sp_mul/mul:0",
+      "processor_12_res_13_relu/Relu:0"
+    ],
+    "output": "processor_13_res_14_shortcut/add:0",
+    "config": {}
+  },
+  {
+    "name": "processor_13_res_14_relu",
+    "class": "Activation",
+    "inputs": [
+      "processor_13_res_14_shortcut/add:0"
+    ],
+    "output": "processor_13_res_14_relu/Relu:0",
+    "config": {
+      "activation": "relu"
+    }
+  }
+]

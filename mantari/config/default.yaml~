@@ -1,0 +1,19 @@
+case_name: default
+
+lead_hour: 0
+
+latent_modes: 65
+
+background_weight: 1.0
+
+observation_weight: 1.0
+
+optimizer:
+  type: gradient_descent
+  max_iterations: 200
+  step_size: 0.05
+
+save_latent: true
+save_processor_output: true
+save_forecast_reference: true
+save_coefficients: true

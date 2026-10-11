@@ -1,0 +1,2116 @@
+{
+  "processor_0_res_1_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_0_res_1_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_0_res_1_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_0_res_1_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_0_res_1_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_0_res_1_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_0_res_1_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_0_res_1_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_0_res_1_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_1_res_2_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_2_res_3_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_3_res_4_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_4_res_5_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_5_res_6_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_6_res_7_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_7_res_8_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_8_res_9_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_9_res_10_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_10_res_11_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_11_res_12_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_12_res_13_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_1_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_1_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_2_conv": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_2_lnorm": {
+    "class": "LayerNormalization",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_film_gamma_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_film_beta_dense": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_cbam_ch_mlp_1": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          256,
+          16
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          16
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_cbam_ch_mlp_2": {
+    "class": "Dense",
+    "weight_count": 2,
+    "weights": [
+      {
+        "shape": [
+          16,
+          256
+        ],
+        "dtype": "float32"
+      },
+      {
+        "shape": [
+          256
+        ],
+        "dtype": "float32"
+      }
+    ]
+  },
+  "processor_13_res_14_cbam_sp_conv7": {
+    "class": "Conv2D",
+    "weight_count": 1,
+    "weights": [
+      {
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ],
+        "dtype": "float32"
+      }
+    ]
+  }
+}

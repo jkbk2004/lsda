@@ -1,0 +1,645 @@
+[
+  {
+    "name": "processor_0_res_1_1_conv",
+    "class": "Conv2D",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_1_conv/kernel:0",
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_1_conv",
+      "trainable": true,
+      "dtype": "float32",
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "data_format": "channels_last",
+      "dilation_rate": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "activation": "linear",
+      "use_bias": false,
+      "kernel_initializer": {
+        "module": "keras.initializers",
+        "class_name": "GlorotUniform",
+        "config": {
+          "seed": null
+        },
+        "registered_name": null
+      },
+      "bias_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "kernel_regularizer": {
+        "module": "keras.regularizers",
+        "class_name": "L2",
+        "config": {
+          "l2": 4.999999873689376e-05
+        },
+        "registered_name": null
+      },
+      "bias_regularizer": null,
+      "activity_regularizer": null,
+      "kernel_constraint": null,
+      "bias_constraint": null
+    },
+    "input_shape": "(None, None, None, 256)",
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_1_lnorm",
+    "class": "LayerNormalization",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_1_lnorm/beta:0",
+        "shape": [
+          256
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_1_lnorm",
+      "trainable": true,
+      "dtype": "float32",
+      "axis": [
+        3
+      ],
+      "epsilon": 1e-06,
+      "center": true,
+      "scale": false,
+      "beta_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "gamma_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Ones",
+        "config": {},
+        "registered_name": null
+      },
+      "beta_regularizer": null,
+      "gamma_regularizer": null,
+      "beta_constraint": null,
+      "gamma_constraint": null
+    },
+    "input_shape": "(None, None, None, 256)",
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_1_relu",
+    "class": "Activation",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_1_relu",
+      "trainable": true,
+      "dtype": "float32",
+      "activation": "relu"
+    },
+    "input_shape": "(None, None, None, 256)",
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_2_conv",
+    "class": "Conv2D",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_2_conv/kernel:0",
+        "shape": [
+          3,
+          3,
+          256,
+          256
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_2_conv",
+      "trainable": true,
+      "dtype": "float32",
+      "filters": 256,
+      "kernel_size": [
+        3,
+        3
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "data_format": "channels_last",
+      "dilation_rate": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "activation": "linear",
+      "use_bias": false,
+      "kernel_initializer": {
+        "module": "keras.initializers",
+        "class_name": "GlorotUniform",
+        "config": {
+          "seed": null
+        },
+        "registered_name": null
+      },
+      "bias_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "kernel_regularizer": {
+        "module": "keras.regularizers",
+        "class_name": "L2",
+        "config": {
+          "l2": 4.999999873689376e-05
+        },
+        "registered_name": null
+      },
+      "bias_regularizer": null,
+      "activity_regularizer": null,
+      "kernel_constraint": null,
+      "bias_constraint": null
+    },
+    "input_shape": "(None, None, None, 256)",
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_2_lnorm",
+    "class": "LayerNormalization",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_2_lnorm/gamma:0",
+        "shape": [
+          256
+        ]
+      },
+      {
+        "name": "processor_0_res_1_2_lnorm/beta:0",
+        "shape": [
+          256
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_2_lnorm",
+      "trainable": true,
+      "dtype": "float32",
+      "axis": [
+        3
+      ],
+      "epsilon": 1e-06,
+      "center": true,
+      "scale": true,
+      "beta_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "gamma_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Ones",
+        "config": {},
+        "registered_name": null
+      },
+      "beta_regularizer": null,
+      "gamma_regularizer": null,
+      "beta_constraint": null,
+      "gamma_constraint": null
+    },
+    "input_shape": "(None, None, None, 256)",
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_film_gamma_dense",
+    "class": "Dense",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_film_gamma_dense/kernel:0",
+        "shape": [
+          256,
+          256
+        ]
+      },
+      {
+        "name": "processor_0_res_1_film_gamma_dense/bias:0",
+        "shape": [
+          256
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_film_gamma_dense",
+      "trainable": true,
+      "dtype": "float32",
+      "units": 256,
+      "activation": "linear",
+      "use_bias": true,
+      "kernel_initializer": {
+        "module": "keras.initializers",
+        "class_name": "GlorotUniform",
+        "config": {
+          "seed": null
+        },
+        "registered_name": null
+      },
+      "bias_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "kernel_regularizer": {
+        "module": "keras.regularizers",
+        "class_name": "L2",
+        "config": {
+          "l2": 4.999999873689376e-05
+        },
+        "registered_name": null
+      },
+      "bias_regularizer": null,
+      "activity_regularizer": null,
+      "kernel_constraint": null,
+      "bias_constraint": null
+    },
+    "input_shape": "(None, 256)",
+    "output_shape": "(None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_film_multiply",
+    "class": "Multiply",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_film_multiply",
+      "trainable": true,
+      "dtype": "float32"
+    },
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_film_beta_dense",
+    "class": "Dense",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_film_beta_dense/kernel:0",
+        "shape": [
+          256,
+          256
+        ]
+      },
+      {
+        "name": "processor_0_res_1_film_beta_dense/bias:0",
+        "shape": [
+          256
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_film_beta_dense",
+      "trainable": true,
+      "dtype": "float32",
+      "units": 256,
+      "activation": "linear",
+      "use_bias": true,
+      "kernel_initializer": {
+        "module": "keras.initializers",
+        "class_name": "GlorotUniform",
+        "config": {
+          "seed": null
+        },
+        "registered_name": null
+      },
+      "bias_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "kernel_regularizer": {
+        "module": "keras.regularizers",
+        "class_name": "L2",
+        "config": {
+          "l2": 4.999999873689376e-05
+        },
+        "registered_name": null
+      },
+      "bias_regularizer": null,
+      "activity_regularizer": null,
+      "kernel_constraint": null,
+      "bias_constraint": null
+    },
+    "input_shape": "(None, 256)",
+    "output_shape": "(None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_film_add",
+    "class": "Add",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_film_add",
+      "trainable": true,
+      "dtype": "float32"
+    },
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_avg_pool",
+    "class": "GlobalAveragePooling2D",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_cbam_ch_avg_pool",
+      "trainable": true,
+      "dtype": "float32",
+      "data_format": "channels_last",
+      "keepdims": false
+    },
+    "input_shape": "(None, None, None, 256)",
+    "output_shape": "(None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_mlp_1",
+    "class": "Dense",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_cbam_ch_mlp_1/kernel:0",
+        "shape": [
+          256,
+          16
+        ]
+      },
+      {
+        "name": "processor_0_res_1_cbam_ch_mlp_1/bias:0",
+        "shape": [
+          16
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_cbam_ch_mlp_1",
+      "trainable": true,
+      "dtype": "float32",
+      "units": 16,
+      "activation": "relu",
+      "use_bias": true,
+      "kernel_initializer": {
+        "module": "keras.initializers",
+        "class_name": "GlorotUniform",
+        "config": {
+          "seed": null
+        },
+        "registered_name": null
+      },
+      "bias_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "kernel_regularizer": {
+        "module": "keras.regularizers",
+        "class_name": "L2",
+        "config": {
+          "l2": 4.999999873689376e-05
+        },
+        "registered_name": null
+      },
+      "bias_regularizer": null,
+      "activity_regularizer": null,
+      "kernel_constraint": null,
+      "bias_constraint": null
+    },
+    "input_shape": "(None, 256)",
+    "output_shape": "(None, 16)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_mlp_2",
+    "class": "Dense",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_cbam_ch_mlp_2/kernel:0",
+        "shape": [
+          16,
+          256
+        ]
+      },
+      {
+        "name": "processor_0_res_1_cbam_ch_mlp_2/bias:0",
+        "shape": [
+          256
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_cbam_ch_mlp_2",
+      "trainable": true,
+      "dtype": "float32",
+      "units": 256,
+      "activation": "sigmoid",
+      "use_bias": true,
+      "kernel_initializer": {
+        "module": "keras.initializers",
+        "class_name": "GlorotUniform",
+        "config": {
+          "seed": null
+        },
+        "registered_name": null
+      },
+      "bias_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "kernel_regularizer": {
+        "module": "keras.regularizers",
+        "class_name": "L2",
+        "config": {
+          "l2": 4.999999873689376e-05
+        },
+        "registered_name": null
+      },
+      "bias_regularizer": null,
+      "activity_regularizer": null,
+      "kernel_constraint": null,
+      "bias_constraint": null
+    },
+    "input_shape": "(None, 16)",
+    "output_shape": "(None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_reshape",
+    "class": "Reshape",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_cbam_ch_reshape",
+      "trainable": true,
+      "dtype": "float32",
+      "target_shape": [
+        1,
+        1,
+        256
+      ]
+    },
+    "input_shape": "(None, 256)",
+    "output_shape": "(None, 1, 1, 256)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_ch_mul",
+    "class": "Multiply",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_cbam_ch_mul",
+      "trainable": true,
+      "dtype": "float32"
+    },
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_sp_avg",
+    "class": "ChannelPoolAvg",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_cbam_sp_avg",
+      "trainable": true,
+      "dtype": "float32"
+    },
+    "input_shape": "(None, None, None, 256)",
+    "output_shape": "(None, None, None, 1)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_sp_conv7",
+    "class": "Conv2D",
+    "weight_shapes": [
+      {
+        "name": "processor_0_res_1_cbam_sp_conv7/kernel:0",
+        "shape": [
+          7,
+          7,
+          1,
+          1
+        ]
+      }
+    ],
+    "config": {
+      "name": "processor_0_res_1_cbam_sp_conv7",
+      "trainable": true,
+      "dtype": "float32",
+      "filters": 1,
+      "kernel_size": [
+        7,
+        7
+      ],
+      "strides": [
+        1,
+        1
+      ],
+      "padding": "same",
+      "data_format": "channels_last",
+      "dilation_rate": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "activation": "linear",
+      "use_bias": false,
+      "kernel_initializer": {
+        "module": "keras.initializers",
+        "class_name": "GlorotUniform",
+        "config": {
+          "seed": null
+        },
+        "registered_name": null
+      },
+      "bias_initializer": {
+        "module": "keras.initializers",
+        "class_name": "Zeros",
+        "config": {},
+        "registered_name": null
+      },
+      "kernel_regularizer": {
+        "module": "keras.regularizers",
+        "class_name": "L2",
+        "config": {
+          "l2": 4.999999873689376e-05
+        },
+        "registered_name": null
+      },
+      "bias_regularizer": null,
+      "activity_regularizer": null,
+      "kernel_constraint": null,
+      "bias_constraint": null
+    },
+    "input_shape": "(None, None, None, 1)",
+    "output_shape": "(None, None, None, 1)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_sp_sigmoid",
+    "class": "Activation",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_cbam_sp_sigmoid",
+      "trainable": true,
+      "dtype": "float32",
+      "activation": "sigmoid"
+    },
+    "input_shape": "(None, None, None, 1)",
+    "output_shape": "(None, None, None, 1)"
+  },
+  {
+    "name": "processor_0_res_1_cbam_sp_mul",
+    "class": "Multiply",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_cbam_sp_mul",
+      "trainable": true,
+      "dtype": "float32"
+    },
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_shortcut",
+    "class": "Add",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_shortcut",
+      "trainable": true,
+      "dtype": "float32"
+    },
+    "output_shape": "(None, None, None, 256)"
+  },
+  {
+    "name": "processor_0_res_1_relu",
+    "class": "Activation",
+    "weight_shapes": [],
+    "config": {
+      "name": "processor_0_res_1_relu",
+      "trainable": true,
+      "dtype": "float32",
+      "activation": "relu"
+    },
+    "input_shape": "(None, None, None, 256)",
+    "output_shape": "(None, None, None, 256)"
+  }
+]

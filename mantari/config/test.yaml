@@ -1,0 +1,73 @@
+# =====================================================
+# Mantari Test Case
+# =====================================================
+
+case_name: test_20260811_00
+
+# =====================================================
+# INPUTS
+# =====================================================
+
+hrrr_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/hrrr_20260811_00.npz
+
+gfs_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/gfs_20260811_00.npz
+
+# =====================================================
+# FORECAST
+# =====================================================
+
+lead_hour: 3
+
+forecast_engine:
+
+  type: hrrrcast
+
+  use_diffusion: true
+
+  num_members: 1
+
+  member: 0
+
+# =====================================================
+# LATENT SPACE
+# =====================================================
+
+latent_modes: 65
+
+# =====================================================
+# DATA ASSIMILATION
+# =====================================================
+
+background_weight: 1.0
+
+observation_weight: 1.0
+
+optimizer:
+
+  type: gradient_descent
+
+  max_iterations: 200
+
+  step_size: 0.05
+
+  gradient_tolerance: 1.0e-2
+
+# =====================================================
+# OUTPUTS
+# =====================================================
+
+save_latent: true
+
+save_analysis_npz: true
+
+save_forecast_netcdf: true
+
+save_coefficients: true
+
+# =====================================================
+# VALIDATION
+# =====================================================
+
+compare_to_operational: true
+
+operational_reference_dir: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00

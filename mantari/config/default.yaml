@@ -1,0 +1,70 @@
+# =====================================================
+# Mantari Default Configuration
+# =====================================================
+
+case_name: default
+
+# =====================================================
+# INPUTS
+# =====================================================
+
+hrrr_npz: null
+gfs_npz: null
+
+# =====================================================
+# FORECAST
+# =====================================================
+
+lead_hour: 3
+
+forecast_engine:
+
+  type: hrrrcast
+
+  use_diffusion: true
+
+  num_members: 1
+
+  member: 0
+
+# =====================================================
+# LATENT SPACE
+# =====================================================
+
+latent_modes: 65
+
+# =====================================================
+# DATA ASSIMILATION
+# =====================================================
+
+background_weight: 1.0
+
+observation_weight: 1.0
+
+optimizer:
+
+  type: gradient_descent
+
+  max_iterations: 200
+
+  step_size: 0.05
+
+  gradient_tolerance: 1.0e-2
+
+# =====================================================
+# OUTPUTS
+# =====================================================
+
+save_latent: true
+
+save_analysis_npz: true
+
+save_forecast_netcdf: true
+
+save_coefficients: true
+
+# =====================================================
+# VALIDATION
+# =====================================================
+
+compare_to_operational: true
