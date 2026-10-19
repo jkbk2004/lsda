@@ -1,11 +1,11 @@
 # =====================================================
-# Mantari Regression Configuration
+# Mantari Test Case
 # =====================================================
 
 case_name: test_20260811_00
 
 # =====================================================
-# INPUT NPZ FILES
+# INPUTS
 # =====================================================
 
 hrrr_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/hrrr_20260811_00.npz
@@ -13,19 +13,66 @@ hrrr_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/hrrr_20
 gfs_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/gfs_20260811_00.npz
 
 # =====================================================
-# FORECAST OPTIONS
+# FORECAST
 # =====================================================
 
-lead_hour: 0
+lead_hour: 3
+
+forecast_engine:
+
+  type: hrrrcast
+
+  use_diffusion: true
+
+  num_members: 1
+
+  member: 0
 
 # =====================================================
-# LATENT PCA
+# OBSERVATIONS
+# =====================================================
+
+observations:
+
+  variable: airTemperatureAt2M
+
+  forecast_channel: 123
+
+  interpolation: nearest
+
+  providers:
+
+    - type: asos
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/asos/20260811T00Z
+
+    - type: tempest
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/tempest/20260811T00Z
+
+    - type: grenade
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/grenade/20260811T00Z
+
+# =====================================================
+# LATENT SPACE
 # =====================================================
 
 latent_modes: 65
 
 # =====================================================
-# LSDA
+# LS3DVAR
+# =====================================================
+
+ls3dvar:
+
+  enabled: true
+
+  control_vector: latent
+
+  sigma_b: 100.0
+
+  minimum_observation_error: 0.5
+
+# =====================================================
+# DATA ASSIMILATION
 # =====================================================
 
 background_weight: 1.0
@@ -33,18 +80,37 @@ background_weight: 1.0
 observation_weight: 1.0
 
 optimizer:
-  type: gradient_descent
-  max_iterations: 200
-  step_size: 0.05
+
+  type: lbfgs
+
+  max_iterations: 100
+
+  tolerance: 1.0e-8
 
 # =====================================================
 # OUTPUTS
 # =====================================================
 
-save_latent: true
+outputs:
 
-save_processor_output: true
+  directory: ./output/test_20260811_00
 
-save_forecast_reference: true
+  save_latent: true
 
-save_coefficients: true
+  save_analysis_npz: true
+
+  save_background_netcdf: true
+
+  save_analysis_netcdf: true
+
+  save_increment_netcdf: true
+
+  save_coefficients: true
+
+# =====================================================
+# VALIDATION
+# =====================================================
+
+compare_to_operational: true
+
+operational_reference_dir: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00

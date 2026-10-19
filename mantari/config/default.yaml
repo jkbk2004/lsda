@@ -9,6 +9,7 @@ case_name: default
 # =====================================================
 
 hrrr_npz: null
+
 gfs_npz: null
 
 # =====================================================
@@ -28,10 +29,38 @@ forecast_engine:
   member: 0
 
 # =====================================================
+# OBSERVATIONS
+# =====================================================
+
+observations:
+
+  variable: airTemperatureAt2M
+
+  forecast_channel: 123
+
+  interpolation: nearest
+
+  providers: []
+
+# =====================================================
 # LATENT SPACE
 # =====================================================
 
 latent_modes: 65
+
+# =====================================================
+# LS3DVAR
+# =====================================================
+
+ls3dvar:
+
+  enabled: false
+
+  control_vector: latent
+
+  sigma_b: 100.0
+
+  sigma_o: 1.0
 
 # =====================================================
 # DATA ASSIMILATION
@@ -43,13 +72,11 @@ observation_weight: 1.0
 
 optimizer:
 
-  type: gradient_descent
+  type: lbfgs
 
-  max_iterations: 200
+  max_iterations: 100
 
-  step_size: 0.05
-
-  gradient_tolerance: 1.0e-2
+  tolerance: 1.0e-8
 
 # =====================================================
 # OUTPUTS

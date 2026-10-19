@@ -1,0 +1,141 @@
+from datetime import timedelta
+
+import numpy as np
+import pandas as pd
+
+from mantari.ls3dvar.time_features import (
+    build_temporal_encodings,
+)
+
+
+def build_operational_input(
+    hrrr,
+    gfs,
+    lead_hour=1,
+):
+    """
+    Build an operational-style model input tensor.
+
+    Matches fcst.py channel layout:
+
+        predicted_state      138
+        gfs_forcing           42
+        diffusion_channels   138
+        static                 2
+        date                   7
+        step                   1
+        lead                   1
+
+        total = 329
+
+    Parameters
+    ----------
+    hrrr : np.lib.npyio.NpzFile
+
+    gfs : np.lib.npyio.NpzFile
+
+    lead_hour : int
+        Forecast lead to emulate.
+
+        F01 -> 1
+        F02 -> 2
+        F03 -> 3
+    """
+
+    model_input_hrrr = hrrr["model_input"]
+    model_input_gfs = gfs["model_input"]
+
+    predicted_channels = (
+        len(hrrr["pl_vars"])
+        * len(hrrr["levels"])
+        + len(hrrr["sfc_vars"])
+    )
+
+    nlat = model_input_hrrr.shape[1]
+    nlon = model_input_hrrr.shape[2]
+
+    #
+    # operational valid time
+    #
+    init_time = pd.to_datetime(
+        str(hrrr["init_datetime"])
+    )
+
+    valid_time = (
+        init_time
+        + timedelta(hours=lead_hour)
+    )
+
+    (
+        date_encoding,
+        step_encoding,
+        lead_encoding,
+    ) = build_temporal_encodings(
+        valid_time=valid_time,
+        lead_hour=lead_hour,
+        nlat=nlat,
+        nlon=nlon,
+    )
+
+    #
+    # diffusion channels
+    #
+    diffusion_channels = np.ones(
+        (
+            1,
+            nlat,
+            nlon,
+            predicted_channels,
+        ),
+        dtype=np.float32,
+    )
+
+    X = np.concatenate(
+        [
+            #
+            # predicted state
+            #
+            model_input_hrrr[
+                ...,
+                :predicted_channels
+            ],
+
+            #
+            # forcing
+            #
+            model_input_gfs[
+                0:1
+            ],
+
+            #
+            # diffusion channels
+            #
+            diffusion_channels,
+
+            #
+            # static fields
+            #
+            model_input_hrrr[
+                ...,
+                predicted_channels:
+            ],
+
+            #
+            # date encoding
+            #
+            date_encoding,
+
+            #
+            # step channel
+            #
+            step_encoding,
+
+            #
+            # lead channel
+            #
+            lead_encoding,
+        ],
+        axis=-1,
+    ).astype(np.float32)
+
+    return X

@@ -1,0 +1,613 @@
+#!/usr/bin/env python3
+
+from pathlib import Path
+import sys
+import yaml
+import numpy as np
+import pandas as pd
+import tensorflow as tf
+
+PROJECT_ROOT = (
+    Path(__file__).resolve().parents[2]
+)
+
+SRC_DIR = PROJECT_ROOT / "src"
+
+sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(SRC_DIR))
+
+import resnet
+
+from scipy.optimize import minimize
+
+from mantari.common import TEST_CONFIG
+
+from mantari.full_latent_forecast_runtime_tf import (
+    FullLatentForecastRuntimeTF,
+)
+
+from mantari.observation_provider import (
+    ObservationProvider,
+)
+
+from mantari.station_mapper import (
+    build_station_indices,
+)
+
+from mantari.fcst_emulator import (
+    ForecastEmulator,
+)
+
+# ==================================================
+# CUSTOM OBJECTS
+# ==================================================
+
+CUSTOM_OBJECTS = {
+    "CastLayer": resnet.CastLayer,
+    "ChannelPoolAvg": resnet.ChannelPoolAvg,
+    "ChannelSliceLayer": resnet.ChannelSliceLayer,
+    "OutputMaskLayer": resnet.OutputMaskLayer,
+    "RecomputeSubModel": resnet.RecomputeSubModel,
+    "ReflectPadLayer": resnet.ReflectPadLayer,
+    "SpatialGroupedLayer": resnet.SpatialGroupedLayer,
+    "TimeCondLayer": resnet.TimeCondLayer,
+    "UnpadLayer": resnet.UnpadLayer,
+}
+
+# ==================================================
+# HELPERS
+# ==================================================
+
+def denormalize_t2m(forecast):
+
+    T2M_MEAN = 288.07220458984375
+    T2M_STD = 8.021387
+
+    return (
+        forecast[..., 123]
+        * T2M_STD
+        + T2M_MEAN
+    )
+
+def rms(x):
+
+    return float(
+        tf.sqrt(
+            tf.reduce_mean(
+                x ** 2
+            )
+        )
+    )
+
+# ==================================================
+# CONFIG
+# ==================================================
+
+with open(TEST_CONFIG) as f:
+    cfg = yaml.safe_load(f)
+
+OUTPUT_DIR = Path(
+    cfg["outputs"]["directory"]
+)
+
+OUTPUT_DIR.mkdir(
+    parents=True,
+    exist_ok=True,
+)
+
+# ==================================================
+# MODEL
+# ==================================================
+
+print()
+print("=" * 80)
+print("LOADING MODEL")
+print("=" * 80)
+
+model = tf.keras.models.load_model(
+    cfg["forecast_engine"]["model_path"],
+    custom_objects=CUSTOM_OBJECTS,
+    compile=False,
+    safe_mode=False,
+)
+
+print("MODEL LOADED")
+
+# ==================================================
+# INPUTS
+# ==================================================
+
+hrrr = np.load(
+    cfg["hrrr_npz"],
+    allow_pickle=True,
+)
+
+gfs = np.load(
+    cfg["gfs_npz"],
+    allow_pickle=True,
+)
+
+model_input_hrrr = hrrr["model_input"]
+model_input_gfs = gfs["model_input"]
+
+predicted_channels = (
+    len(hrrr["pl_vars"])
+    * len(hrrr["levels"])
+    + len(hrrr["sfc_vars"])
+)
+
+nlat = model_input_hrrr.shape[1]
+nlon = model_input_hrrr.shape[2]
+
+rand_channel = np.ones(
+    (1, nlat, nlon, predicted_channels),
+    dtype=np.float32,
+)
+
+date_channel = np.ones(
+    (1, nlat, nlon, 7),
+    dtype=np.float32,
+)
+
+step_channel = np.ones(
+    (1, nlat, nlon, 1),
+    dtype=np.float32,
+)
+
+lead_channel = np.ones(
+    (1, nlat, nlon, 1),
+    dtype=np.float32,
+)
+
+X = np.concatenate(
+    [
+        model_input_hrrr[
+            ...,
+            :predicted_channels
+        ],
+        model_input_gfs[
+            0:1
+        ],
+        rand_channel,
+        model_input_hrrr[
+            ...,
+            predicted_channels:
+        ],
+        date_channel,
+        step_channel,
+        lead_channel,
+    ],
+    axis=-1,
+).astype(np.float32)
+
+# ==================================================
+# LATENT EXTRACTION
+# ==================================================
+
+probe = tf.keras.Model(
+    inputs=model.input,
+    outputs=[
+        model.get_layer(
+            "processed_inputs"
+        ).output,
+        model.get_layer(
+            "encoder_0_maxpooling"
+        ).output,
+        model.get_layer(
+            "encoder_1_maxpooling"
+        ).output,
+        model.get_layer(
+            "encoder_2_maxpooling"
+        ).output,
+        model.get_layer(
+            "time_bn_relu_relu"
+        ).output,
+        model.get_layer(
+            "diff_inputs_scaled"
+        ).output,
+        model.get_layer(
+            "noised_input_slice"
+        ).output,
+    ],
+)
+
+(
+    processed,
+    skip0,
+    skip1,
+    latent_b,
+    time_vec,
+    diff_scaled,
+    noised,
+) = probe(
+    X,
+    training=False,
+)
+
+state = {
+    "processed": processed,
+    "skip0": skip0,
+    "skip1": skip1,
+    "time_vec": time_vec,
+    "diff_inputs_scaled": diff_scaled,
+    "noised_input_slice": noised,
+}
+
+runtime = FullLatentForecastRuntimeTF(
+    model
+)
+
+# ==================================================
+# BACKGROUND FORECAST
+# ==================================================
+
+forecast_b = runtime.forecast_only(
+    latent_b,
+    state,
+)
+
+t2m_b = denormalize_t2m(
+    forecast_b
+)
+
+# ==================================================
+# OBSERVATIONS
+# ==================================================
+
+provider = ObservationProvider()
+
+obs_set = provider.from_config(
+    cfg
+)
+
+print()
+print("=" * 80)
+print("OBSERVATION SUMMARY")
+print("=" * 80)
+
+obs_set.summary()
+
+provider_counts = {}
+
+for obs in obs_set.observations:
+
+    provider_counts[
+        obs.source
+    ] = (
+        provider_counts.get(
+            obs.source,
+            0,
+        )
+        + 1
+    )
+
+print()
+print("PROVIDER COUNTS")
+
+for source, count in sorted(
+    provider_counts.items()
+):
+    print(
+        f"{source:12s} {count}"
+    )
+
+for source in [
+    "asos",
+    "tempest",
+    "grenade",
+]:
+    assert (
+        provider_counts.get(
+            source,
+            0,
+        ) > 0
+    ), (
+        f"missing observations from {source}"
+    )
+
+pd.DataFrame(
+    [
+        {
+            "station": obs.station,
+            "source": obs.source,
+            "lat": obs.lat,
+            "lon": obs.lon,
+            "value": obs.value,
+            "error": obs.error,
+        }
+        for obs in obs_set.observations
+    ]
+).to_csv(
+    OUTPUT_DIR / "observations.csv",
+    index=False,
+)
+
+obs_y, obs_x = build_station_indices(
+    obs_set,
+    cfg["hrrr_npz"],
+)
+
+obs_y = tf.constant(
+    obs_y,
+    dtype=tf.int32,
+)
+
+obs_x = tf.constant(
+    obs_x,
+    dtype=tf.int32,
+)
+
+y_obs = tf.constant(
+    obs_set.values(),
+    dtype=tf.float32,
+)
+
+sigma_obs = tf.constant(
+    np.maximum(
+        obs_set.errors(),
+        cfg["ls3dvar"][
+            "minimum_observation_error"
+        ],
+    ),
+    dtype=tf.float32,
+)
+
+# ==================================================
+# BACKGROUND INNOVATION
+# ==================================================
+
+obs_background = tf.gather_nd(
+    t2m_b[0],
+    tf.stack(
+        [
+            obs_y,
+            obs_x,
+        ],
+        axis=1,
+    ),
+)
+
+innovation_b = (
+    obs_background
+    - y_obs
+)
+
+background_rms = rms(
+    innovation_b
+)
+
+print()
+print(
+    "Background RMS =",
+    background_rms
+)
+
+# ==================================================
+# L-BFGS
+# ==================================================
+
+sigma_b = cfg["ls3dvar"]["sigma_b"]
+
+latent_shape = latent_b.shape
+x0 = latent_b.numpy().reshape(-1)
+
+history = []
+iteration = [0]
+
+def objective(flat_latent):
+
+    latent_current = tf.reshape(
+        tf.convert_to_tensor(
+            flat_latent,
+            dtype=tf.float32,
+        ),
+        latent_shape,
+    )
+
+    with tf.GradientTape() as tape:
+
+        tape.watch(
+            latent_current
+        )
+
+        forecast = runtime.forecast_only(
+            latent_current,
+            state,
+        )
+
+        t2m = denormalize_t2m(
+            forecast
+        )
+
+        Hx = tf.gather_nd(
+            t2m[0],
+            tf.stack(
+                [
+                    obs_y,
+                    obs_x,
+                ],
+                axis=1,
+            ),
+        )
+
+        innovation = Hx - y_obs
+
+        Jb = (
+            0.5
+            * tf.reduce_sum(
+                (
+                    (
+                        latent_current
+                        - latent_b
+                    )
+                    / sigma_b
+                ) ** 2
+            )
+        )
+
+        Jo = (
+            0.5
+            * tf.reduce_sum(
+                (
+                    innovation
+                    / sigma_obs
+               ) ** 2
+            )
+        )
+
+        J = Jb + Jo
+
+    grad = tape.gradient(
+        J,
+        latent_current,
+    )
+
+    grad = tf.reshape(
+        grad,
+        [-1]
+    ).numpy()
+
+    innov_rms = float(
+        tf.sqrt(
+            tf.reduce_mean(
+                innovation ** 2
+            )
+        )
+    )
+
+    grad_norm = float(
+        np.linalg.norm(
+            grad
+        )
+    )
+
+    iteration[0] += 1
+
+    record = {
+        "iter": iteration[0],
+        "J": float(J),
+        "Jb": float(Jb),
+        "Jo": float(Jo),
+        "innov_rms": innov_rms,
+        "grad_norm": grad_norm,
+    }
+
+    history.append(record)
+
+    print(
+        f"ITER={iteration[0]:03d} "
+        f"J={float(J):12.6f} "
+        f"Jb={float(Jb):12.6f} "
+        f"Jo={float(Jo):12.6f} "
+        f"innov={innov_rms:10.6f} "
+        f"|g|={grad_norm:12.6f}"
+    )
+
+    return (
+        float(J),
+        grad,
+    )
+
+result = minimize(
+    objective,
+    x0,
+    jac=True,
+    method="L-BFGS-B",
+    options={
+        "maxiter":
+            cfg["optimizer"]["max_iterations"]
+    },
+)
+
+pd.DataFrame(
+    history
+).to_csv(
+    OUTPUT_DIR / "lbfgs_history.csv",
+    index=False,
+)
+
+latent_a = tf.reshape(
+    tf.convert_to_tensor(
+        result.x,
+        dtype=tf.float32,
+    ),
+    latent_shape,
+)
+
+np.save(
+    OUTPUT_DIR / "latent_background.npy",
+    latent_b.numpy(),
+)
+
+np.save(
+    OUTPUT_DIR / "latent_analysis.npy",
+    latent_a.numpy(),
+)
+
+# ==================================================
+# ANALYSIS FORECAST
+# ==================================================
+
+forecast_a = runtime.forecast_only(
+    latent_a,
+    state,
+)
+
+t2m_a = denormalize_t2m(
+    forecast_a
+)
+
+Hx_final = tf.gather_nd(
+    t2m_a[0],
+    tf.stack(
+        [
+            obs_y,
+            obs_x,
+        ],
+        axis=1,
+    ),
+)
+
+innovation_a = (
+    Hx_final
+    - y_obs
+)
+
+analysis_rms = rms(
+    innovation_a
+)
+
+# ==================================================
+# RESULTS
+# ==================================================
+
+print()
+print("=" * 80)
+print("LS3DVAR RESULTS")
+print("=" * 80)
+
+print(
+    "Background RMS:",
+    background_rms,
+)
+
+print(
+    "Analysis RMS:",
+    analysis_rms,
+)
+
+improvement = (
+    100.0
+    * (background_rms - analysis_rms)
+    / background_rms
+)
+
+print(
+    "Improvement %:",
+    improvement,
+)
+
+assert analysis_rms < background_rms
+
+print()
+print("PASS")

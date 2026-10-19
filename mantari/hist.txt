@@ -1,0 +1,1000 @@
+ 1380  python -m mantari.workflows.trace_t2m_channel
+ 1381  ls experiments/archive/unpadded_output.npy
+ 1382  em mantari/workflows/trace_t2m_channel.py
+ 1383  python -m mantari.workflows.trace_t2m_channel
+ 1384  em mantari/workflows/trace_t2m_channel.py
+ 1385  python -m mantari.workflows.trace_t2m_channel
+ 1386  em mantari/workflows/trace_t2m_channel.py
+ 1387  python -m mantari.workflows.trace_t2m_channel
+ 1388  em mantari/workflows/save_unpadded_output.py
+ 1389  python -m mantari.workflows.save_unpadded_output
+ 1390  python -m mantari.workflows.trace_t2m_channel
+ 1391  history 
+ 1392  em mantari/workflows/inject_t2m_channel.py
+ 1393  python -m mantari.workflows.inject_t2m_channel
+ 1394  cp -rf experiments/figures/ /mnt/c/Users/JongGyunKim/Pictures/
+ 1395  em mantari/workflows/trace_t2m_upstream.py
+ 1396  python -m mantari.workflows.trace_t2m_upstream
+ 1397  em mantari/workflows/trace_t2m_upstream.py
+ 1398  python -m mantari.workflows.trace_t2m_upstream
+ 1399  cp -rf experiments/figures/ /mnt/c/Users/JongGyunKim/Pictures/
+ 1400  em mantari/workflows/discover_tail_model.py
+ 1401  python -m mantari.workflows.discover_tail_model
+ 1402  em mantari/workflows/dump_decoder_inputs.py
+ 1403  python -m mantari.workflows.dump_decoder_inputs
+ 1404  em mantari/workflows/dump_decoder_inputs.py
+ 1405  python -m mantari.workflows.dump_decoder_inputs
+ 1406  em mantari/workflows/test_decoder2_forward.py
+ 1407  python -m mantari.workflows.test_decoder2_forward
+ 1408  em mantari/workflows/decoder2_t2m_sensitivity.py
+ 1409  python -m mantari.workflows.decoder2_t2m_sensitivity
+ 1410  em mantari/workflows/decoder2_t2m_sensitivity_live.py
+ 1411  python -m mantari.workflows.decoder2_t2m_sensitivity_live
+ 1412  em mantari/workflows/decoder2_t2m_sensitivity_live.py
+ 1413  python -m mantari.workflows.decoder2_t2m_sensitivity_live
+ 1414  em mantari/workflows/decoder2_t2m_sensitivity_live.py
+ 1415  cp /mnt/c/Users/JongGyunKim/Downloads/inject_t2m_forecast_channel.py mantari/workflows/
+ 1416  python -m mantari.workflows.inject_t2m_forecast_channel
+ 1417  cat mantari/workflows/inject_t2m_forecast_channel.py 
+ 1418  cp /mnt/c/Users/JongGyunKim/Downloads/decoder2_t2m_sensitivity_live.py mantari/workflows/
+ 1419  python -m mantari.workflows.decoder2_t2m_sensitivity_live
+ 1420  cp saved /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/experiments/figures/decoder2_t2m_response.png /mnt/c/Users/JongGyunKim/Pictures/
+ 1421  cp /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/experiments/figures/decoder2_t2m_response.png /mnt/c/Users/JongGyunKim/Pictures/
+ 1422  em mantari/workflows/rank_decoder_channels_t2m.py
+ 1423  python -m mantari.workflows.rank_decoder_channels_t2m
+ 1424  em mantari/workflows/rank_decoder_channels_t2m.py
+ 1425  python -m mantari.workflows.rank_decoder_channels_t2m
+ 1426  ls
+ 1427  cd src_torch/
+ 1428  ls
+ 1429  cd ../
+ 1430  ls
+ 1431  cd net-diffusion/
+ 1432  ls
+ 1433  cat model.keras 
+ 1434  61;4;6;7;14;21;22;23;24;28;32;42;52c
+ 1435  ls
+ 1436  cat normalize-stats.nc 
+ 1437  ls
+ 1438  cd ../
+ 1439  ls
+ 1440  cd src
+ 1441  ls
+ 1442  cd ../
+ 1443  cd src_torch/
+ 1444  ls
+ 1445  cd ../
+ 1446  cat src_torch/variables.py
+ 1447  grep -R "output_refine" src_torch
+ 1448  grep -R "decoder_2" src_torch
+ 1449  grep -R "recomp" src_torch
+ 1450  grep -n "output_conv" src_torch/model.py
+ 1451  history | grep python
+ 1452  cat mantari/workflows/decoder2_t2m_sensitivity_live.py
+ 1453  history | grep python
+ 1454  cat mantari/workflows/inject_t2m_forecast_channel
+ 1455  cat mantari/workflows/inject_t2m_forecast_channel.py 
+ 1456  history | grep python
+ 1457  history | grep em
+ 1458  cat mantari/workflows/inject_output_refine_t2m.py
+ 1459  emacs -nw mantari/encoder_runtime.py
+ 1460  emacs -nw mantari/decoder_runtime.py
+ 1461  emacs -nw mantari/workflows/test_encoder_decoder_roundtrip.py
+ 1462  emacs -nw mantari/find_model_boundaries.py
+ 1463  python mantari/find_model_boundaries.py 
+ 1464  emacs -nw mantari/find_model_boundaries.py
+ 1465  python mantari/find_model_boundaries.py 
+ 1466  emacs -nw mantari/find_model_boundaries.py
+ 1467  python mantari/find_model_boundaries.py 
+ 1468  emacs -nw mantari/find_model_boundaries.py
+ 1469  python mantari/find_model_boundaries.py 
+ 1470  emacs -nw mantari/find_model_boundaries.py
+ 1471  python mantari/find_model_boundaries.py 
+ 1472  emacs -nw mantari/find_model_boundaries.py
+ 1473  python mantari/find_model_boundaries.py 
+ 1474  emacs -nw mantari/probe_shapes.py
+ 1475  python mantari/probe_shapes.py
+ 1476  python -m mantari.probe_shapes.py
+ 1477  python -m mantari.probe_shapes
+ 1478  em mantari/encoder_runtime.py
+ 1479  em mantari/bottleneck_runtime.py
+ 1480  em mantari/decoder_runtime.py
+ 1481  em mantari/workflows/test_forecast_mapping.py
+ 1482  rm experiments/figures/*.png
+ 1483  python mantari/workflows/test_forecast_mapping.py
+ 1484  python -m mantari.workflows.test_forecast_mapping
+ 1485  emacs -nw mantari/workflows/test_latent_extraction.py
+ 1486  python -m mantari.workflows.test_latent_extraction
+ 1487  emacs -nw mantari/workflows/test_latent_perturbation.py
+ 1488  python -m mantari.workflows.test_latent_perturbation
+ 1489  emacs -nw mantari/workflows/test_latent_perturbation.py
+ 1490  python -m mantari.workflows.test_latent_perturbation
+ 1491  emacs -nw mantari/workflows/test_latent_perturbation.py
+ 1492  python -m mantari.workflows.test_latent_perturbation
+ 1493  emacs -nw mantari/workflows/test_latent_perturbation.py
+ 1494  python -m mantari.workflows.test_latent_perturbation
+ 1495  cp /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/experiments/figures/latent*.png /mnt/c/Users/JongGyunKim/Pictures/
+ 1496  cat mantari/decoder_runtime.py
+ 1497  em mantari/workflows/test_decoder_runtime.py
+ 1498  python -m mantari.workflows.test_decoder_runtime
+ 1499  emacs -nw mantari/workflows/inspect_bottleneck_connections.py
+ 1500  python -m mantari.workflows.inspect_bottleneck_connections
+ 1501  em mantari/workflows/trace_decoder_chain.py
+ 1502  python -m mantari.workflows.trace_decoder_chain
+ 1503  em mantari/workflows/inspect_concat_inputs.py
+ 1504  python -m mantari.workflows.inspect_concat_inputs
+ 1505  em mantari/workflows/inspect_concat_inputs.py
+ 1506  python -m mantari.workflows.inspect_concat_inputs
+ 1507  em mantari/workflows/test_analysis_state.py
+ 1508  python -m mantari.workflows.test_analysis_state
+ 1509  em mantari/inspect_decoder_layers.py
+ 1510  python mantari/inspect_decoder_layers.py
+ 1511  em mantari/inspect_decoder_layers.py
+ 1512  python mantari/inspect_decoder_layers.py
+ 1513  python -m mantari.inspect_decoder_layers
+ 1514  em mantari/workflows/inspect_recompute_submodels.py
+ 1515  python -m mantari.workflows.inspect_recompute_submodels
+ 1516  em mantari/workflows/extract_time_embedding.py
+ 1517  em mantari/workflows/test_decoder_features.py
+ 1518  cd mantari/
+ 1519  ls
+ 1520  cd workflows/
+ 1521  ls
+ 1522  cat discover_tail_model.py 
+ 1523  cd ../../
+ 1524  python -m mantari.workflows.discover_tail_model
+ 1525  em mantari/tail_model_runtime.py
+ 1526  cat mantari/decoder_runtime.py
+ 1527  ls mantari/workflows/
+ 1528  cd ../
+ 1529  ls
+ 1530  cd HRRRCast-live/
+ 1531  cd mantari/
+ 1532  ls
+ 1533  cd ../
+ 1534  em mantari/workflows/discover_processor.py
+ 1535  python -m mantari.workflows.discover_processor
+ 1536  em mantari/decoder_runtime.py
+ 1537  em mantari/tail_model_runtime.py
+ 1538  em mantari/latent_injection_runtime.py
+ 1539  em the processor execution path.
+ 1540  python -m mantari.workflows.discover_processor_execution
+ 1541  em mantari/workflows/discover_processor_execution.py
+ 1542  python -m mantari.workflows.discover_processor_execution
+ 1543  em mantari/workflows/discover_processor_execution.py
+ 1544  python -m mantari.workflows.discover_processor_execution
+ 1545  em mantari/latent_injection_runtime.py
+ 1546  em mantari/workflows/find_insertion_point.py
+ 1547  python -m mantari.workflows.find_insertion_point
+ 1548  em mantari/workflows/find_insertion_point.py
+ 1549  python -m mantari.workflows.find_insertion_point
+ 1550  em mantari/workflows/test_decoder_validation.py
+ 1551  python -m mantari.workflows.test_decoder_validation
+ 1552  em mantari/workflows/test_tail_model_validation.py
+ 1553  python -m mantari.workflows.test_tail_model_validation
+ 1554  em mantari/workflows/test_processor_response.py
+ 1555  python -m mantari.workflows.test_processor_response
+ 1556  cp experiments/figures/processor_ch_115_*.png /mnt/c/Users/JongGyunKim/Pictures/
+ 1557  history | grep python
+ 1558  cd mantari/
+ 1559  ls
+ 1560  cd ..
+ 1561  em mantari/processor_runtime.py
+ 1562  em mantari/workflows/test_processor_runtime.py
+ 1563  python -m mantari.workflows.test_processor_runtime
+ 1564  history >> hist.txt
+ 1565  cd
+ 1566  cd runs/
+ 1567  ls
+ 1568  cd s3/
+ 1569  cd wxbox_cylc
+ 1570  cd external/
+ 1571  cd HRRRCast-live/
+ 1572  ls
+ 1573  conda activate hrrrcast
+ 1574  em mantari/processor_runtime.py
+ 1575  em test_full_chain.py
+ 1576  mv test_full_chain.py mantari/workflows/test_full_decoder_chain.py
+ 1577  python -m mantari.workflows.test_full_decoder_chain
+ 1578  rm experiments/figures/*.png
+ 1579  em mantari/workflows/generate_forecast_response_maps.py
+ 1580  python -m mantari.workflows.generate_forecast_response_maps
+ 1581  cp -rf experiments/figures /mnt/c/Users/JongGyunKim/Pictures/
+ 1582  em mantari/workflows/discover_graph_reentry.py
+ 1583  python -m mantari.workflows.discover_graph_reentry
+ 1584  em mantari/workflows/discover_processor_subgraph.py
+ 1585  python -m mantari.workflows.discover_processor_subgraph
+ 1586  cd mantari/workflows/
+ 1587  grep processor_runtime *
+ 1588  cd ../
+ 1589  mv processor_runtime.py processor_extractor_runtime.py
+ 1590  emacs ./workflows/test_full_decoder_chain.py
+ 1591  emacs ./workflows/test_full_decoder_chain.py -nw
+ 1592  cd ../
+ 1593  em mantari/workflows/extract_processor_graph.py
+ 1594  python -m mantari.workflows.extract_processor_graph
+ 1595  ``
+ 1596  em mantari/workflows/extract_processor_graph.py
+ 1597  python -m mantari.workflows.extract_processor_graph
+ 1598  cat mantari/common.py 
+ 1599  em mantari/workflows/extract_processor_graph.py
+ 1600  python -m mantari.workflows.extract_processor_graph
+ 1601  mkdir -p experiments/decoder_state/
+ 1602  python -m mantari.workflows.extract_processor_graph
+ 1603  cat /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/experiments/decoder_state/processor_graph.json
+ 1604  cap/home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/experiments/decoder_state/processor_graph.json /mnt/c/Users/JongGyunKim/Pictures/processor_graph.json.txt
+ 1605  cp /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/experiments/decoder_state/processor_graph.json /mnt/c/Users/JongGyunKim/Pictures/processor_graph.json.txt
+ 1606  em mantari/workflows/extract_processor_weights.py
+ 1607  python -m mantari.workflows.extract_processor_weights
+ 1608  em mantari/workflows/extract_processor_block_config.py
+ 1609  python -m mantari.workflows.extract_processor_block_config
+ 1610  em mantari/workflows/extract_processor_block_config.py
+ 1611  python -m mantari.workflows.extract_processor_block_config
+ 1612  em mantari/workflows/test_processor_block.py
+ 1613  python -m mantari.workflows.test_processor_block
+ 1614  em mantari/workflows/test_processor_block.py
+ 1615  python -m mantari.workflows.test_processor_block
+ 1616  em mantari/workflows/test_processor_block.py
+ 1617  python -m mantari.workflows.test_processor_block
+ 1618  em mantari/processor_runtime_v2.py
+ 1619  em mantari/workflows/test_processor_runtime_v2.py
+ 1620  python -m mantari.workflows.test_processor_runtime_v2
+ 1621  em mantari/full_latent_forecast_runtime.py
+ 1622  em mantari/workflows/test_full_latent_forecast_runtime.py
+ 1623  python -m mantari.workflows.test_full_latent_forecast_runtime
+ 1624  rm experiments/figures/*.png
+ 1625  em mantari/workflows/test_latent_response.py
+ 1626  python -m mantari.workflows.test_latent_response
+ 1627  cp -rf experiments/figures /mnt/c/Users/JongGyunKim/Pictures/
+ 1628  em mantari/tail_model_runtime.py
+ 1629  python -m mantari.workflows.test_latent_response
+ 1630  cp -rf experiments/figures /mnt/c/Users/JongGyunKim/Pictures/
+ 1631  cd mantari/
+ 1632  mkdir docs
+ 1633  cd docs/
+ 1634  cp /mnt/c/Users/JongGyunKim/Downloads/LSDA_RUNTIME_DOCUMENTATION.md .
+ 1635  cd ../
+ 1636  ls
+ 1637  rm *~
+ 1638  ls
+ 1639  cd cd workflows/
+ 1640  ls
+ 1641  cd workflows/
+ 1642  ls
+ 1643  rm *~
+ 1644  ls
+ 1645  cd ../
+ 1646  ls
+ 1647  ls -R
+ 1648  cd ../
+ 1649  ls
+ 1650  cp -rf mantari/ mantari.bk
+ 1651  cd mantari
+ 1652  ls
+ 1653  cd archive/
+ 1654  ls
+ 1655  cd ../../
+ 1656  em mantari/cleanup_runtime_tree.py
+ 1657  python mantari/cleanup_runtime_tree.py
+ 1658  cd mantari
+ 1659  ls
+ 1660  cd workflows/
+ 1661  ls
+ 1662  cd ../
+ 1663  ls
+ 1664  cd regression/
+ 1665  ls
+ 1666  rm *~
+ 1667  ls
+ 1668  cd ../
+ 1669  em mantari/setup_regression_v2.py
+ 1670  python mantari/setup_regression_v2.py
+ 1671  cd mantari
+ 1672  cd regression/
+ 1673  ls
+ 1674  cd ../
+ 1675  python -m mantari.regression.v2.driver_v2
+ 1676  em mantari/setup_regression_v2_real.py
+ 1677  python mantari/setup_regression_v2_real.py
+ 1678  python -m mantari.regression.v2.driver_v2
+ 1679  ls mantari/workflows/
+ 1680  em mantari/rebuild_regression_v2.py
+ 1681  python mantari/rebuild_regression_v2.py
+ 1682  cd mantari
+ 1683  cd regression/
+ 1684  cd v
+ 1685  cd v2/
+ 1686  ls
+ 1687  ls -al
+ 1688  cd ../../
+ 1689  cd ../
+ 1690  python -m mantari.regression.v2.driver_v2
+ 1691  em mantari/fix_regression_v2.py
+ 1692  em mantari/reset_regression_v2.py
+ 1693  python mantari/reset_regression_v2.py
+ 1694  python -m mantari.regression.v2.driver_v2
+ 1695  cd mantari
+ 1696  ls workflows/test_*
+ 1697  cat regression/v2/driver_v2.py 
+ 1698  cd ../
+ 1699  em mantari/regression/v2/driver_v2.py
+ 1700  python -m mantari.regression.v2.driver_v2
+ 1701  em mantari/regression/v2/driver_v2.py
+ 1702  python -m mantari.regression.v2.driver_v2
+ 1703  cd experiments/
+ 1704  ls
+ 1705  ls -R
+ 1706  cd ..
+ 1707  em mantari/cleanup_experiments.py
+ 1708  python mantari/cleanup_experiments.py
+ 1709  cd experiments/
+ 1710  ls
+ 1711  cd ../
+ 1712  em mantari/archive_redundant_experiment_files.py
+ 1713  python mantari/archive_redundant_experiment_files.py
+ 1714  cd experiments/
+ 1715  ls
+ 1716  cd figures/
+ 1717  ls
+ 1718  rm *.png
+ 1719  ls
+ 1720  cd ../
+ 1721  ls
+ 1722  cd ../
+ 1723  mkdir archive_storage
+ 1724  mv experiments/archive_* experiments/20260811/ archive_storage/
+ 1725  cd experiments/
+ 1726  ls
+ 1727  rm cleanup_experiments.sh 
+ 1728  ls
+ 1729  ls -R
+ 1730  cd ../
+ 1731  ls
+ 1732  cd archive_storage/
+ 1733  ls
+ 1734  mkdir experiments
+ 1735  mv archive_* 20260811/ experiments/
+ 1736  ls
+ 1737  cd ../
+ 1738  cd mantari
+ 1739  ls
+ 1740  rm cleanup_*
+ 1741  ls
+ 1742  rm reset_regression_v2.py setup_regression_v2*
+ 1743  ls
+ 1744  mv archive ../archive_storage/
+ 1745  ls
+ 1746  cd regression/
+ 1747  ls
+ 1748  cd ../
+ 1749  ls
+ 1750  cd workflows/
+ 1751  ls
+ 1752  cd ../
+ 1753  ls
+ 1754  cd ../
+ 1755  ls
+ 1756  history | grep reg
+ 1757  python -m mantari.regression.v2.driver_v2
+ 1758  em mantari/workflows/test_latent_autodiff.py
+ 1759  python -m mantari.workflows.test_latent_autodiff
+ 1760  cd mantari
+ 1761  ls
+ 1762  cat processor_runtime_v2.py decoder_runtime.py encoder_runtime.py tail_model_runtime.py full_latent_forecast_runtime.py 
+ 1763  em processor_runtime_tf.py
+ 1764  em decoder_runtime_tf.py
+ 1765  em tail_model_runtime_tf.py
+ 1766  em full_latent_forecast_runtime_tf.py
+ 1767  em tail_model_runtime_tf.py
+ 1768  cd ../
+ 1769  em mantari/workflows/test_tf_autodiff_pipeline.py
+ 1770  python -m mantari.workflows.test_tf_autodiff_pipeline
+ 1771  history | grep python
+ 1772  cd mantari
+ 1773  cd workflows/
+ 1774  ls
+ 1775  rm test_latent_autodiff.py 
+ 1776  em mantari/workflows/test_real_t2m_3dvar.py
+ 1777  em mantari/workflows/run_3dvar_t2m.py
+ 1778  cd ../../
+ 1779  em mantari/workflows/run_3dvar_t2m.py
+ 1780  python -m mantari.workflows.run_3dvar_t2m
+ 1781  em mantari/workflows/run_3dvar_t2m.py
+ 1782  python -m mantari.workflows.run_3dvar_t2m
+ 1783  em mantari/workflows/run_3dvar_t2m.py
+ 1784  python -m mantari.workflows.run_3dvar_t2m
+ 1785  cat mantari/workflows/run_3dvar_t2m.py
+ 1786  em mantari/workflows/run_3dvar_t2m.py
+ 1787  cat mantari/workflows/run_3dvar_t2m.py
+ 1788  em mantari/workflows/run_3dvar_t2m.py
+ 1789  cat mantari/workflows/run_3dvar_t2m.py
+ 1790  em mantari/workflows/run_3dvar_t2m.py
+ 1791  cat mantari/workflows/run_3dvar_t2m.py
+ 1792  em mantari/workflows/run_3dvar_t2m.py
+ 1793  python -m mantari.workflows.run_3dvar_t2m
+ 1794  pip install tensorflow_probability
+ 1795  python -m mantari.workflows.run_3dvar_t2m
+ 1796  em mantari/workflows/run_3dvar_t2m.py
+ 1797  cat mantari/workflows/run_3dvar_t2m.py
+ 1798  em mantari/workflows/run_3dvar_t2m.py
+ 1799  python -c "import scipy; print(scipy.__version__)"
+ 1800  python -m mantari.workflows.run_3dvar_t2m
+ 1801  ls
+ 1802  cd mantari
+ 1803  ls
+ 1804  cd config/
+ 1805  ls
+ 1806  more test.yaml
+ 1807  cd
+ 1808  cat sshgit.sh
+ 1809  ls ~/.ssh
+ 1810  eval "$(ssh-agent -s)"
+ 1811  ssh-add ~/.ssh/id_ed25519_jong
+ 1812  cd runs/
+ 1813  cd s3/
+ 1814  git clone https://github.com/jkbk2004/lsda
+ 1815  git clone git@github.com:jkbk2004/lsda.git
+ 1816  cd lsda/
+ 1817  cp ../wxbox_cylc/external/HRRRCast-live/experiments/ . -rf
+ 1818  cp ../wxbox_cylc/external/HRRRCast-live/mantari . -rf
+ 1819  ls
+ 1820  cd mantari/
+ 1821  ls
+ 1822  cd ../
+ 1823  git st
+ 1824  git aa .
+ 1825  git cm -m"initial codes"
+ 1826  git push origin
+ 1827  ls
+ 1828  cd 
+ 1829  cd runs/
+ 1830  ls
+ 1831  cd s3/
+ 1832  ls
+ 1833  cd wxbox_cylc
+ 1834  ls
+ 1835  cd external/
+ 1836  ls
+ 1837  cd HRRRCast-live/
+ 1838  ls
+ 1839  cd
+ 1840  cd JEDI/
+ 1841  ls
+ 1842  cd jedi-build/
+ 1843  ls
+ 1844  cd jedi-bundle/
+ 1845  ls
+ 1846  cd ufo
+ 1847  fd Neural
+ 1848  fd Netwrok
+ 1849  fd Network
+ 1850  cd ~/JEDI/jedi-build/jedi-bundle/ufo
+ 1851  grep -RniE 'neural|onnx|torch|tensorflow|machine learning|ml' . | less
+ 1852  cd ~/JEDI/jedi-build/jedi-bundle/ufo
+ 1853  grep -Rni "NeuralNetwork" .
+ 1854  ``
+ 1855  grep -Rni "NeuralNetwork" .
+ 1856  grep -Rni "crtm" ~/JEDI/jedi-build/jedi-bundle/ufo
+ 1857  fd PythonObsOp
+ 1858  fd CRTM
+ 1859  fd CRTM >> /mnt/c/Users/JongGyunKim/Pictures/crtm-jedi.txt
+ 1860  cd
+ 1861  cd runs/
+ 1862  cd s3/
+ 1863  cd letkf_demo/
+ 1864  ls
+ 1865  cd runs/
+ 1866  ls
+ 1867  cd c1667/
+ 1868  ls
+ 1869  cd 20260811T00Z/
+ 1870  ls
+ 1871  cd ../
+ 1872  ls
+ 1873  cd ../
+ 1874  ls
+ 1875  cd obsdb/
+ 1876  ls
+ 1877  cd asos/
+ 1878  ls
+ 1879  cd 20260811T00Z/
+ 1880  ls
+ 1881  ncdump -h iem_asos_obs_20260811T000000Z.nc4 
+ 1882  cd
+ 1883  conda activate hrrrcats
+ 1884  conda activate hrrrcast
+ 1885  cd runs/
+ 1886  cd s3/
+ 1887  cd HRRRCast-live/
+ 1888  ls
+ 1889  cd subrun.ref/
+ 1890  ls
+ 1891  cd 20260811/
+ 1892  cd 00/
+ 1893  ls
+ 1894  ncdump -h hrrrcast_m00_f03.nc
+ 1895  ncdump -h hrrrcast_m00_f03.nc | grep lead_time
+ 1896  python - <<'PY'
+ 1897  import xarray as xr
+ 1898  for f in [
+ 1899      "hrrrcast_m00_f01.nc",
+ 1900      "hrrrcast_m00_f02.nc",
+ 1901      "hrrrcast_m00_f03.nc",
+ 1902  \]:
+ 1903      ds = xr.open_dataset(f)
+ 1904      print()
+ 1905      print(f)
+ 1906      print(
+ 1907          "lead_time coordinate =",
+ 1908          ds["lead_time"].values,
+ 1909      )
+ 1910      print(
+ 1911          "time coordinate =",
+ 1912          ds["time"].values,
+ 1913      )
+ 1914  PY
+ 1915  python - <<'PY'
+ 1916  import xarray as xr
+ 1917  for f in [
+ 1918      "hrrrcast_m00_f01.nc",
+ 1919      "hrrrcast_m00_f02.nc",
+ 1920      "hrrrcast_m00_f03.nc",
+ 1921  ]:
+ 1922      ds = xr.open_dataset(f)
+ 1923      print()
+ 1924      print(f)
+ 1925      print(
+ 1926          "lead_time coordinate =",
+ 1927          ds["lead_time"].values,
+ 1928      )
+ 1929      print(
+ 1930          "time coordinate =",
+ 1931          ds["time"].values,
+ 1932      )
+ 1933  PY
+ 1934  cd
+ 1935  cd runs/
+ 1936  cd s3/
+ 1937  ls
+ 1938  cd wxbox_cylc
+ 1939  ls
+ 1940  cd external/
+ 1941  cd HRRRCast-live/
+ 1942  ls
+ 1943  rm *~
+ 1944  ls
+ 1945  cd mantari
+ 1946  ls
+ 1947  vat full_latent_forecast_runtime_tf.py
+ 1948  cat full_latent_forecast_runtime_tf.py
+ 1949  conda activate hrrrcast
+ 1950  cd ../
+ 1951  em compare_background_to_operational.py
+ 1952  python compare_background_to_operational.py 
+ 1953  cd mantari
+ 1954  ls
+ 1955  cat tail_model_runtime_tf.py
+ 1956  cd workflows/
+ 1957  ls
+ 1958  cat test_fcst_emulator.py
+ 1959  cd ../../
+ 1960  em mantari/workflows/test_operational_reproduction.py
+ 1961  python -m mantari.workflows.test_operational_reproduction
+ 1962  cd
+ 1963  cd runs/
+ 1964  cd s3/
+ 1965  ls
+ 1966  cd wxbox_cylc
+ 1967  cd external/
+ 1968  ls
+ 1969  cd HRRRCast-live/
+ 1970  ls
+ 1971  cd src
+ 1972  ls
+ 1973  cd ../
+ 1974  cd src_torch/
+ 1975  ls
+ 1976  conda activate hrrrcast
+ 1977  cd ../
+ 1978  em mantari/workflows/test_autoregressive_repro.py
+ 1979  python -m mantari.workflows.test_autoregressive_repro
+ 1980  em mantari/workflows/test_autoregressive_repro.py
+ 1981  python -m mantari.workflows.test_autoregressive_repro
+ 1982  em mantari/autoregressive_forecast_runtime_tf.py
+ 1983  cat src/fcst.py 
+ 1984  em mantari/autoregressive_forecast_runtime_tf.py
+ 1985  ls mantari/workflows/
+ 1986  em mantari/workflows/test_real_ls3dvar_operational.py
+ 1987  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 1988  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 1989  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 1990  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 1991  cat mantari/config/test.yaml
+ 1992  em mantari/forecast_state_tf.py
+ 1993  em mantari/time_encoding_tf.py
+ 1994  em mantari/input_builder_tf.py
+ 1995  em mantari/diffusion_runtime_tf.py
+ 1996  em mantari/autoregressive_rollout_runtime_tf.py
+ 1997  ls src
+ 1998  ls src_torch/
+ 1999  less src/diffusion_params.py
+ 2000  cat src/diffusion_params.py
+ 2001  em mantari/diffusion_runtime_tf.py
+ 2002  em mantari/workflows/test_input_builder_parity.py
+ 2003  python -m mantari.workflows.test_input_builder_parity
+ 2004  em mantari/workflows/test_input_builder_parity.py
+ 2005  python -m mantari.workflows.test_input_builder_parity
+ 2006  em mantari/workflows/test_fcst_rebuild_X_member.py
+ 2007  python -m mantari.workflows.test_fcst_rebuild_X_member
+ 2008  em mantari/workflows/test_fcst_rebuild_X_member.py
+ 2009  python -m mantari.workflows.test_fcst_rebuild_X_member
+ 2010  em mantari/workflows/test_diffusion_runtime_parity.py
+ 2011  python -m mantari.workflows.test_diffusion_runtime_parity
+ 2012  em mantari/workflows/test_diffusion_shapes.py
+ 2013  python -m mantari.workflows.test_diffusion_shapes
+ 2014  em mantari/workflows/test_diffusion_shapes.py
+ 2015  python -m mantari.workflows.test_diffusion_shapes
+ 2016  em mantari/workflows/test_diffusion_runtime_parity.py
+ 2017  python -m mantari.workflows.test_diffusion_runtime_parity
+ 2018  em mantari/workflows/test_diffusion_runtime_parity.py
+ 2019  more mantari/workflows/test_diffusion_runtime_parity.py
+ 2020  em mantari/workflows/test_diffusion_runtime_parity.py
+ 2021  python -m mantari.workflows.test_diffusion_runtime_parity
+ 2022  more mantari/workflows/test_diffusion_runtime_parity.py
+ 2023  em mantari/workflows/test_diffusion_runtime_parity.py
+ 2024  python -m mantari.workflows.test_diffusion_runtime_parity
+ 2025  cat mantari/config/test.yaml
+ 2026  cd src
+ 2027  ls
+ 2028  cd ../
+ 2029  ls src_torch/
+ 2030  ls
+ 2031  ls net-diffusion/
+ 2032  em mantari/config/test.yaml
+ 2033  python -m mantari.workflows.test_diffusion_runtime_parity
+ 2034  cd mantari
+ 2035  grep InputBuilderTF
+ 2036  grep InputBuilderTF *
+ 2037  grep ForecastStateTF *
+ 2038  em forecast_state_tf.py
+ 2039  em input_builder_tf.py
+ 2040  em workflows/test_diffusion_shapes.py
+ 2041  cat workflows/test_diffusion_shapes.py
+ 2042  em workflows/test_diffusion_shapes.py
+ 2043  cd ../
+ 2044  python -m mantari.workflows.test_diffusion_runtime_parity
+ 2045  python -m mantari.workflows.test_diffusion_shapes
+ 2046  em mantari/workflows/test_diffusion_runtime_parity.py
+ 2047  python -m mantari.workflows.test_diffusion_runtime_parity
+ 2048  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2049  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2050  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2051  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2052  em mantari/hrrrcast_imports.py
+ 2053  em mantari/diffusion_runtime_tf.py
+ 2054  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2055  cat mantari/diffusion_runtime_tf.py
+ 2056  em mantari/diffusion_runtime_tf.py
+ 2057  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2058  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2059  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2060  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2061  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2062  cat mantari/workflows/test_rollout_runtime_reproduction.py
+ 2063  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2064  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2065  cat mantari/autoregressive_rollout_runtime_tf.py 
+ 2066  em mantari/autoregressive_rollout_runtime_tf.py 
+ 2067  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2068  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2069  cat mantari/workflows/test_rollout_runtime_reproduction.py
+ 2070  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2071  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2072  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2073  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2074  em mantari/workflows/test_noise_evolution.py
+ 2075  python -m mantari.workflows.test_noise_evolution
+ 2076  em mantari/workflows/test_noise_evolution.py
+ 2077  python -m mantari.workflows.test_noise_evolution
+ 2078  em mantari/workflows/test_rollout_input_trace.py
+ 2079  python -m mantari.workflows.test_rollout_input_trace
+ 2080  em mantari/workflows/test_rollout_input_trace.py
+ 2081  python -m mantari.workflows.test_rollout_input_trace
+ 2082  grep -n "step_encoding" src/fcst.py
+ 2083  grep -n "lead_encoding" src/fcst.py
+ 2084  sed -n '780,820p' src/fcst.py
+ 2085  sed -n '1000,1035p' src/fcst.py
+ 2086  em mantari/workflows/test_rollout_input_trace.py
+ 2087  python -m mantari.workflows.test_rollout_input_trace
+ 2088  cat mantari/workflows/test_rollout_input_trace.py
+ 2089  em mantari/workflows/test_rollout_input_trace.py
+ 2090  python -m mantari.workflows.test_rollout_input_trace
+ 2091  ls mantari
+ 2092  cat mantari/input_builder_tf.py
+ 2093  em mantari/workflows/test_rollout_input_trace.py
+ 2094  python -m mantari.workflows.test_rollout_input_trace
+ 2095  cat mantari/input_builder_tf.py
+ 2096  em mantari/input_builder_tf.py
+ 2097  python -m mantari.workflows.test_rollout_input_trace
+ 2098  em mantari/workflows/test_x_member_parity.py
+ 2099  python -m mantari.workflows.test_x_member_parity
+ 2100  em mantari/workflows/test_x_member_parity.py
+ 2101  python -m mantari.workflows.test_x_member_parity
+ 2102  em mantari/workflows/test_hour_independence.py
+ 2103  python -m mantari.workflows.test_hour_independence
+ 2104  em mantari/workflows/test_hour_independence.py
+ 2105  python -m mantari.workflows.test_hour_independence
+ 2106  em mantari/workflows/test_forcing_trace.py
+ 2107  python -m mantari.workflows.test_forcing_trace
+ 2108  em mantari/input_builder_tf.py
+ 2109  python -m mantari.workflows.test_x_member_parity
+ 2110  cd mantari
+ 2111  grep AutoRegressiveRolloutRuntimeTF *
+ 2112  cat autoregressive_rollout_runtime_tf.py
+ 2113  em autoregressive_rollout_runtime_tf.py
+ 2114  cd ../
+ 2115  em mantari/workflows/test_rollout_state_debug.py
+ 2116  python -m mantari.workflows.test_rollout_state_debug
+ 2117  em mantari/workflows/test_input_builder_parity.py
+ 2118  python -m mantari.workflows.test_input_builder_parity
+ 2119  em mantari/workflows/test_input_builder_parity.py
+ 2120  python -m mantari.workflows.test_input_builder_parity
+ 2121  em mantari/workflows/test_input_builder_parity.py
+ 2122  python -m mantari.workflows.test_input_builder_parity
+ 2123  em mantari/workflows/test_input_builder_parity.py
+ 2124  python -m mantari.workflows.test_input_builder_parity
+ 2125  em mantari/workflows/test_input_builder_parity.py
+ 2126  em mantari/workflows/test_input_dump.py
+ 2127  python -m mantari.workflows.test_input_dump
+ 2128  em mantari/workflows/test_input_dump.py
+ 2129  python -m mantari.workflows.test_input_dump
+ 2130  em mantari/workflows/test_rollout_dump.py
+ 2131  python -m mantari.workflows.test_rollout_dump
+ 2132  cat mantari/workflows/test_rollout_runtime_reproduction.py
+ 2133  cat mantari/autoregressive_rollout_runtime_tf.py
+ 2134  em mantari/autoregressive_rollout_runtime_tf.py
+ 2135  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2136  cat mantari/forecast_state_tf.py
+ 2137  cat mantari/autoregressive_rollout_runtime_tf.py
+ 2138  em  mantari/autoregressive_rollout_runtime_tf.py
+ 2139  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2140  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2141  em mantari/workflows/test_input_delta.py
+ 2142  python -m mantari.workflows.test_input_delta
+ 2143  em mantari/workflows/test_input_delta.py
+ 2144  python -m mantari.workflows.test_input_delta
+ 2145  em mantari/workflows/test_forcing_debug.py
+ 2146  python -m mantari.workflows.test_forcing_debug
+ 2147  em mantari/workflows/test_forcing_debug.py
+ 2148  python -m mantari.workflows.test_forcing_debug
+ 2149  em mantari/workflows/test_anchor_debug.py
+ 2150  python -m mantari.workflows.test_anchor_debug
+ 2151  cd mantari/workflows/
+ 2152  fd ake_anchor_noise
+ 2153  cd ../
+ 2154  fd ake_anchor_noise
+ 2155  em autoregressive_rollout_runtime_tf.py
+ 2156  cat autoregressive_rollout_runtime_tf.py
+ 2157  em autoregressive_rollout_runtime_tf.py
+ 2158  cd ../
+ 2159  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2160  cat mantari/input_builder_tf.py
+ 2161  em mantari/input_builder_tf.py
+ 2162  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2163  em mantari/input_builder_tf.py
+ 2164  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2165  em mantari/input_builder_tf.py
+ 2166  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2167  grep -n "step_encoding" src/fcst.py
+ 2168  grep -n "lead_encoding" src/fcst.py
+ 2169  grep -n "date_encoding" src/fcst.py
+ 2170  sed -n '780,860p' src/fcst.py
+ 2171  cat mantari/diffusion_runtime_tf.py
+ 2172  grep -n "lead_encoding" -A 20 -B 20 src/fcst.py
+ 2173  cat mantari/input_builder_tf.py
+ 2174  sed -n '1040,1085p' src/fcst.py
+ 2175  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2176  cd mantari
+ 2177  grep 'state.state_from_hour = forecast' *
+ 2178  grep 'state.state_from_hou' *
+ 2179  cd workflows/
+ 2180  grep 'state.state_from_hou' *
+ 2181  cd ../../
+ 2182  em mantari/autoregressive_rollout_runtime_tf.py
+ 2183  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2184  grep -n "start_pred_noise" -A 20 -B 20 src/fcst.py
+ 2185  em mantari/autoregressive_rollout_runtime_tf.py
+ 2186  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2187  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2188  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2189  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2190  python -m mantari.workflows.test_rollout_runtime_reproductionq
+ 2191  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2192  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2193  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2194  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2195  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2196  em src/fcst.py 
+ 2197  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2198  em src/fcst.py 
+ 2199  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2200  em mantari/workflows/test_rollout_runtime_reproduction.py
+ 2201  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2202  grep -n "OP X_BASE HIT" /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/src/fcst.py
+ 2203  em mantari/workflows/test_forcing_channels.py
+ 2204  python -m mantari.workflows.test_forcing_channels
+ 2205  em mantari/workflows/test_suspicious_forcing.py
+ 2206  python -m mantari.workflows.test_suspicious_forcing
+ 2207  em mantari/workflows/test_suspicious_forcing.py
+ 2208  python -m mantari.workflows.test_suspicious_forcing
+ 2209  em mantari/workflows/test_gfs_metadata.py
+ 2210  python -m mantari.workflows.test_gfs_metadata
+ 2211  ls mantari/workflows/
+ 2212  cd mantari
+ 2213  cd workflows/
+ 2214  ls
+ 2215  rm *~
+ 2216  ls
+ 2217  cat test_fcst_rebuild_X_member.py test_x_member_parity.py
+ 2218  cd ../
+ 2219  sed -n '960,1028p' src/fcst.py
+ 2220  em mantari/workflows/test_x_member_operational_parity.py
+ 2221  python -m mantari.workflows.test_x_member_operational_parity
+ 2222  em mantari/workflows/test_x_member_operational_parity.py
+ 2223  python -m mantari.workflows.test_x_member_operational_parity
+ 2224  em mantari/workflows/test_state_from_hour_parity.py
+ 2225  python -m mantari.workflows.test_x_member_operational_parity
+ 2226  python -m mantari.workflows.test_state_from_hour_parity
+ 2227  cat mantari/diffusion_runtime_tf.py
+ 2228  em mantari/workflows/test_noise_runtime.py
+ 2229  python -m mantari.workflows.test_noise_runtime
+ 2230  em mantari/workflows/test_noise_runtime.py
+ 2231  python -m mantari.workflows.test_noise_runtime
+ 2232  em mantari/workflows/test_noise_runtime.py
+ 2233  python -m mantari.workflows.test_noise_runtime
+ 2234  em mantari/workflows/test_noise_runtime.py
+ 2235  python -m mantari.workflows.test_noise_runtime
+ 2236  em mantari/workflows/test_diffusion_output_trace.py
+ 2237  python -m mantari.workflows.test_diffusion_output_trace
+ 2238  cd mantari
+ 2239  cd workflows/
+ 2240  ls
+ 2241  cat standalone_rollout.py 
+ 2242  cd ../../
+ 2243  em mantari/workflows/test_forecast_output_parity.py
+ 2244  python -m mantari.workflows.test_forecast_output_parity
+ 2245  em mantari/workflows/test_forecast_output_parity.py
+ 2246  python -m mantari.workflows.test_forecast_output_parity
+ 2247  em mantari/workflows/test_forecast_runtime_parity.py
+ 2248  python -m mantari.workflows.test_forecast_runtime_parity
+ 2249  em mantari/workflows/test_forecast_runtime_parity.py
+ 2250  python -m mantari.workflows.test_forecast_runtime_parity
+ 2251  em mantari/workflows/test_forecast_runtime_parity.py
+ 2252  python -m mantari.workflows.test_forecast_runtime_parity
+ 2253  cat mantari/workflows/test_forecast_runtime_parity.py
+ 2254  em mantari/workflows/test_forecast_runtime_parity.py
+ 2255  python -m mantari.workflows.test_forecast_runtime_parity
+ 2256  em mantari/workflows/test_forecast_runtime_parity.py
+ 2257  python -m mantari.workflows.test_forecast_runtime_parity
+ 2258  em mantari/workflows/test_forecast_runtime_parity.py
+ 2259  python -m mantari.workflows.test_forecast_runtime_parity
+ 2260  em mantari/workflows/test_forecast_runtime_parity.py
+ 2261  python -m mantari.workflows.test_forecast_runtime_parity
+ 2262  cat mantari/diffusion_runtime_tf.py
+ 2263  em mantari/workflows/test_forecast_runtime_parity.py
+ 2264  python -m mantari.workflows.test_forecast_runtime_parity
+ 2265  em mantari/workflows/test_forecast_runtime_parity.py
+ 2266  python -m mantari.workflows.test_forecast_runtime_parity
+ 2267  em mantari/workflows/test_forecast_runtime_parity.py
+ 2268  python -m mantari.workflows.test_forecast_runtime_parity
+ 2269  em mantari/workflows/test_forecast_runtime_parity.py
+ 2270  python -m mantari.workflows.test_forecast_runtime_parity
+ 2271  em mantari/workflows/test_forecast_runtime_parity.py
+ 2272  python -m mantari.workflows.test_forecast_runtime_parity
+ 2273  em mantari/workflows/test_rollout_state_parity.py
+ 2274  python -m mantari.workflows.test_rollout_state_parity
+ 2275  em mantari/workflows/test_rollout_state_parity.py
+ 2276  python -m mantari.workflows.test_rollout_state_parity
+ 2277  em mantari/workflows/test_rollout_vs_diffusion_runtime.py
+ 2278  python -m mantari.workflows.test_rollout_vs_diffusion_runtime
+ 2279  em mantari/workflows/test_rollout_vs_diffusion_runtime.py
+ 2280  python -m mantari.workflows.test_rollout_vs_diffusion_runtime
+ 2281  em mantari/workflows/test_forecast_emulator_parity.py
+ 2282  python -m mantari.workflows.test_forecast_emulator_parity
+ 2283  em mantari/workflows/test_forecast_runtime_parity.py
+ 2284  python -m mantari.workflows.test_forecast_runtime_parity
+ 2285  em mantari/workflows/test_forecast_runtime_parity.py
+ 2286  python -m mantari.workflows.test_forecast_runtime_parity
+ 2287  em mantari/workflows/test_operational_hour_dependence.py
+ 2288  python -m mantari.workflows.test_operational_hour_dependence
+ 2289  em mantari/workflows/test_noise_vs_forecast_channels.py
+ 2290  python -m mantari.workflows.test_noise_vs_forecast_channels
+ 2291  em mantari/workflows/test_noise_parity_runtime.py
+ 2292  python -m mantari.workflows.test_noise_parity_runtime
+ 2293  em mantari/workflows/test_noise_parity_standalone.py
+ 2294  python -m mantari.workflows.test_noise_parity_standalone
+ 2295  em mantari/workflows/test_noise_parity_standalone.py
+ 2296  python -m mantari.workflows.test_noise_parity_standalone
+ 2297  grep -n "_next_member_noise" -A 50 -B 20 src/fcst.py
+ 2298  em mantari/workflows/test_operational_noise_chain.py
+ 2299  python -m mantari.workflows.test_operational_noise_chain
+ 2300  em mantari/workflows/test_member_anchor_evolution.py
+ 2301  python -m mantari.workflows.test_member_anchor_evolution
+ 2302  em mantari/workflows/test_member_anchor_evolution.py
+ 2303  python -m mantari.workflows.test_member_anchor_evolution
+ 2304  cat mantari/autoregressive_rollout_runtime_tf.py
+ 2305  em mantari/autoregressive_rollout_runtime_tf.py
+ 2306  python -m mantari.workflows.test_member_anchor_evolution
+ 2307  em mantari/autoregressive_rollout_runtime_tf.py
+ 2308  python -m mantari.workflows.test_member_anchor_evolution
+ 2309  cat mantari/autoregressive_rollout_runtime_tf.py
+ 2310  cat mantari/workflows/test_member_anchor_evolution.py
+ 2311  cat mantari/autoregressive_rollout_runtime_tf.py
+ 2312  em mantari/workflows/test_member_anchor_evolution.py
+ 2313  python -m mantari.workflows.test_member_anchor_evolution
+ 2314  em mantari/workflows/test_member_anchor_evolution.py
+ 2315  python -m mantari.workflows.test_member_anchor_evolution
+ 2316  cat mantari/workflows/test_rollout_runtime_reproduction.py 
+ 2317  em mantari/workflows/test_member_anchor_evolution.py
+ 2318  em mantari/workflows/test_rollout_runtime_reproduction.py 
+ 2319  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2320  em mantari/workflows/test_rollout_runtime_reproduction.py 
+ 2321  python -m mantari.workflows.test_rollout_runtime_reproduction
+ 2322  em mantari/workflows/test_fcst_member_anchor_parity.py
+ 2323  em mantari/workflows/test_fcst_forecast_tensor_parity.py
+ 2324  em mantari/workflows/test_fcst_rollout_parity.py
+ 2325  python -m mantari.workflows.test_fcst_rollout_parity
+ 2326  em mantari/workflows/test_fcst_rollout_parity.py
+ 2327  python -m mantari.workflows.test_fcst_rollout_parity
+ 2328  em mantari/workflows/test_fcst_rollout_parity.py
+ 2329  cat mantari/workflows/test_fcst_rollout_parity.py
+ 2330  em mantari/workflows/test_fcst_rollout_parity.py
+ 2331  python -m mantari.workflows.test_fcst_rollout_parity
+ 2332  history 
+ 2333  python -m mantari.workflows.test_fcst_forecast_tensor_parity
+ 2334  history 
+ 2335  python -m mantari.workflows.test_fcst_member_anchor_parity
+ 2336  em mantari/workflows/test_fcst_member_anchor_parity.py
+ 2337  python -m mantari.workflows.test_fcst_member_anchor_parity
+ 2338  cd mantari
+ 2339  cd workflows/
+ 2340  ls
+ 2341  rm *~
+ 2342  ls
+ 2343  ls -al *3dv*
+ 2344  cat test_real_ls3dvar_operational.py
+ 2345  cd ../../
+ 2346  em mantari/workflows/test_real_ls3dvar_operational.py
+ 2347  python -m mantari.workflows.test_real_ls3dvar_operational
+ 2348  cat mantari/config/test.yaml
+ 2349  em mantari/workflows/test_real_ls3dvar_operational.py
+ 2350  python -m mantari.workflows.test_real_ls3dvar_operational
+ 2351  find output/test_20260811_00 -type f | sort
+ 2352  ls
+ 2353  cd mantari
+ 2354  ls
+ 2355  rm *~
+ 2356  ls
+ 2357  grep -n "^class\|^def " mantari/lsda.py
+ 2358  grep -n "^class\|^def " mantari/cost_function.py
+ 2359  grep -n "^class\|^def " mantari/observation_operator.py
+ 2360  grep -n "^class\|^def " mantari/observation_provider.py
+ 2361  grep -n "^class\|^def " mantari/lbfgs_optimizer.py
+ 2362  cd ../
+ 2363  grep -n "^class\|^def " mantari/lsda.py
+ 2364  grep -n "^class\|^def " mantari/cost_function.py
+ 2365  grep -n "^class\|^def " mantari/observation_operator.py
+ 2366  grep -n "^class\|^def " mantari/observation_provider.py
+ 2367  grep -n "^class\|^def " mantari/lbfgs_optimizer.py
+ 2368  cd ../
+ 2369  ls
+ 2370  cd ../
+ 2371  cd external/
+ 2372  cd HRRRCast-live/
+ 2373  cd mantari
+ 2374  ls
+ 2375  cat lsda.py 
+ 2376  ls
+ 2377  ls -al observation* t2m*
+ 2378  cat observation* t2m*
+ 2379  history >> hist.txt

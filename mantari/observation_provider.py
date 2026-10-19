@@ -1,5 +1,9 @@
 from pathlib import Path
+import glob
 import json
+
+import numpy as np
+import xarray as xr
 
 from mantari.observations import (
     T2MObservation,
@@ -8,23 +12,6 @@ from mantari.observations import (
 
 
 class ObservationProvider:
-    """
-    Generic observation provider.
-
-    Future sources:
-
-        METAR
-        MADIS
-        JEDI
-        CSV
-        JSON
-        NetCDF
-
-    Current:
-
-        Manual observations
-        JSON observations
-    """
 
     # =================================================
     # MANUAL
@@ -34,18 +21,6 @@ class ObservationProvider:
         self,
         observations,
     ):
-        """
-        observations:
-
-        [
-            {
-                "station": "LAX",
-                "lat": 33.94,
-                "lon": -118.40,
-                "value": 298.0,
-            },
-        ]
-        """
 
         obs = []
 
@@ -55,17 +30,23 @@ class ObservationProvider:
 
                 T2MObservation(
 
-                    station=
-                        row["station"],
+                    station=row["station"],
 
-                    lat=
-                        row["lat"],
+                    lat=row["lat"],
 
-                    lon=
-                        row["lon"],
+                    lon=row["lon"],
 
-                    value=
-                        row["value"],
+                    value=row["value"],
+
+                    error=row.get(
+                        "error",
+                        1.0,
+                    ),
+
+                    source=row.get(
+                        "source",
+                        "manual",
+                    ),
                 )
             )
 
@@ -98,8 +79,188 @@ class ObservationProvider:
         )
 
     # =================================================
-    # VALUES ONLY
+    # IODA
     # =================================================
+
+    def from_ioda_directory(
+        self,
+        path,
+        source_name,
+    ):
+
+        observations = []
+
+        files = sorted(
+            glob.glob(
+                f"{path}/*.nc4"
+            )
+        )
+
+        for ncfile in files:
+
+            meta = xr.open_dataset(
+                ncfile,
+                group="MetaData",
+            )
+
+            obsv = xr.open_dataset(
+                ncfile,
+                group="ObsValue",
+            )
+
+            lat = meta[
+                "latitude"
+            ].values
+
+            lon = meta[
+                "longitude"
+            ].values
+
+            station = meta[
+                "stationIdentification"
+            ].values
+
+            value = obsv[
+                "airTemperatureAt2M"
+            ].values
+
+            try:
+
+                errs = xr.open_dataset(
+                    ncfile,
+                    group="ObsError",
+                )
+
+                if (
+                    "airTemperatureAt2M"
+                    in errs
+                ):
+
+                    error = errs[
+                        "airTemperatureAt2M"
+                    ].values
+
+                else:
+
+                    error = np.ones_like(
+                        value
+                    )
+
+                errs.close()
+
+            except Exception:
+
+                error = np.ones_like(
+                    value
+                )
+
+            good = (
+
+                np.isfinite(
+                    value
+                )
+
+                &
+
+                np.isfinite(
+                    lat
+                )
+
+                &
+
+                np.isfinite(
+                    lon
+                )
+
+                &
+
+                (value > 180.0)
+
+                &
+
+                (value < 340.0)
+            )
+
+            for i in np.where(
+                good
+            )[0]:
+
+                observations.append(
+
+                    T2MObservation(
+
+                        station=str(
+                            station[i]
+                        ),
+
+                        lat=float(
+                            lat[i]
+                        ),
+
+                        lon=float(
+                            lon[i]
+                        ),
+
+                        value=float(
+                            value[i]
+                        ),
+
+                        error=float(
+                            error[i]
+                        ),
+
+                        source=source_name,
+                    )
+                )
+
+            meta.close()
+            obsv.close()
+
+        return T2MObservationSet(
+            observations
+        )
+
+    # =================================================
+    # CONFIG
+    # =================================================
+
+    def from_config(
+        self,
+        cfg,
+    ):
+
+        obs_cfg = cfg.get(
+            "observations",
+            {}
+        )
+
+        providers = obs_cfg.get(
+            "providers",
+            []
+        )
+
+        observations = []
+
+        for provider in providers:
+
+            obs_set = self.from_ioda_directory(
+
+                provider["path"],
+
+                provider["type"],
+            )
+
+            observations.extend(
+                obs_set.observations
+            )
+
+        return T2MObservationSet(
+            observations
+        )
+
+    # =================================================
+    # VALUES
+    # ==========================
 
     def values(
         self,
@@ -110,7 +271,9 @@ class ObservationProvider:
 
             obs.value
 
-            for obs in observation_set.observations
+            for obs in
+            observation_set.observations
+
         ]
 
     # =================================================
@@ -134,17 +297,29 @@ class ObservationProvider:
             )
         )
 
+        source_counts = {}
+
+        for obs in (
+            observation_set.observations
+        ):
+
+            source_counts[
+                obs.source
+            ] = (
+                source_counts.get(
+                    obs.source,
+                    0,
+                )
+                + 1
+            )
+
         print()
 
-        for obs in observation_set.observations:
+        for source, count in (
+            source_counts.items()
+        ):
 
             print(
-
-                obs.station,
-
-                obs.lat,
-
-                obs.lon,
-
-                obs.value,
+                source,
+                count,
             )

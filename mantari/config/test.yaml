@@ -29,10 +29,47 @@ forecast_engine:
   member: 0
 
 # =====================================================
+# OBSERVATIONS
+# =====================================================
+
+observations:
+
+  variable: airTemperatureAt2M
+
+  forecast_channel: 123
+
+  interpolation: nearest
+
+  providers:
+
+    - type: asos
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/asos/20260811T00Z
+
+    - type: tempest
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/tempest/20260811T00Z
+
+    - type: grenade
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/grenade/20260811T00Z
+
+# =====================================================
 # LATENT SPACE
 # =====================================================
 
 latent_modes: 65
+
+# =====================================================
+# LS3DVAR
+# =====================================================
+
+ls3dvar:
+
+  enabled: true
+
+  control_vector: latent
+
+  sigma_b: 100.0
+
+  minimum_observation_error: 0.5
 
 # =====================================================
 # DATA ASSIMILATION
@@ -44,25 +81,43 @@ observation_weight: 1.0
 
 optimizer:
 
-  type: gradient_descent
+  type: lbfgs
 
-  max_iterations: 200
+  max_iterations: 100
 
-  step_size: 0.05
-
-  gradient_tolerance: 1.0e-2
+  tolerance: 1.0e-8
 
 # =====================================================
 # OUTPUTS
 # =====================================================
 
-save_latent: true
+outputs:
 
-save_analysis_npz: true
+  directory: ./output/test_20260811_00
 
-save_forecast_netcdf: true
+  save_latent: true
 
-save_coefficients: true
+  save_analysis_npz: true
+
+  save_background_netcdf: true
+
+  save_analysis_netcdf: true
+
+  save_increment_netcdf: true
+
+  save_coefficients: true
+
+forecast_engine:
+
+  type: hrrrcast
+
+  model_path: /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/net-diffusion/model.keras
+
+  use_diffusion: true
+
+  num_members: 1
+
+  member: 0
 
 # =====================================================
 # VALIDATION
