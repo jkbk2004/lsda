@@ -14,14 +14,12 @@ class ForecastNormalizer:
             / "normalize-stats.nc"
         )
 
-        ds = xr.open_dataset(
+        self.stats = xr.open_dataset(
             stats_file
         )
 
-        self.stats = ds
-
     # -------------------------------------------------
-    # channel vectors
+    # Build channel vectors
     # -------------------------------------------------
 
     def build_channel_stats(
@@ -41,11 +39,9 @@ class ForecastNormalizer:
             for i in range(
                 len(levels)
             ):
-
                 means.append(
                     float(stats[0, i])
                 )
-
                 stds.append(
                     float(stats[1, i])
                 )
@@ -74,7 +70,45 @@ class ForecastNormalizer:
         )
 
     # -------------------------------------------------
-    # denormalize
+    # Normalize
+    # -------------------------------------------------
+
+    def normalize(
+        self,
+        forecast,
+        pl_vars,
+        sfc_vars,
+        levels,
+    ):
+
+        means, stds = self.build_channel_stats(
+            pl_vars,
+            sfc_vars,
+            levels,
+        )
+
+        c = forecast.shape[-1]
+
+        means = means[:c]
+        stds = stds[:c]
+
+        return (
+            forecast
+            - means[
+                None,
+                None,
+                None,
+                :
+            ]
+        ) / stds[
+            None,
+            None,
+            None,
+            :
+        ]
+
+    # -------------------------------------------------
+    # Denormalize
     # -------------------------------------------------
 
     def denormalize(
@@ -85,12 +119,10 @@ class ForecastNormalizer:
         levels,
     ):
 
-        means, stds = (
-            self.build_channel_stats(
-                pl_vars,
-                sfc_vars,
-                levels,
-            )
+        means, stds = self.build_channel_stats(
+            pl_vars,
+            sfc_vars,
+            levels,
         )
 
         c = forecast.shape[-1]
@@ -106,11 +138,28 @@ class ForecastNormalizer:
                 None,
                 :
             ]
-            +
-            means[
+            + means[
                 None,
                 None,
                 None,
                 :
             ]
+        )
+
+    # -------------------------------------------------
+    # Single variable stats helper
+    # -------------------------------------------------
+
+    def get_surface_stats(
+        self,
+        variable,
+    ):
+
+        stats = self.stats[
+            variable
+        ].values
+
+        return (
+            float(stats[0]),
+            float(stats[1]),
         )

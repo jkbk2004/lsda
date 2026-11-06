@@ -8,7 +8,8 @@ case_name: test_20260811_00
 # INPUTS
 # =====================================================
 
-hrrr_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/hrrr_20260811_00.npz
+hrrr_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun/20260811/00/background_20260811_00_from_23z_f01.npz
+#/home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/hrrr_20260811_00.npz
 
 gfs_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/gfs_20260811_00.npz
 
@@ -22,6 +23,8 @@ forecast_engine:
 
   type: hrrrcast
 
+  model_path: /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/net-diffusion/model.keras
+
   use_diffusion: true
 
   num_members: 1
@@ -34,22 +37,49 @@ forecast_engine:
 
 observations:
 
-  variable: airTemperatureAt2M
+  variables:
 
-  forecast_channel: 123
+    - airTemperatureAt2M
+
+    - dewPointTemperatureAt2M
+
+    - stationPressure
 
   interpolation: nearest
+
+  #
+  # stationPressure: model p_sfc moved hydrostatically from model terrain
+  # (hrrr npz OROG_raw) to station elevation (IODA MetaData/stationElevation)
+  #
+  pressure_height_correction: true
+
+  #
+  # Analysis-time window (ls3dvar/observation_time.py)
+  # centred on hrrr init_datetime; one report per station/variable
+  #
+  time_window:
+
+    enabled: true
+
+    half_width_minutes: 30
+
+    thinning: nearest       # nearest | none
+
+    keep_untimed: false
 
   providers:
 
     - type: asos
-      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/asos/20260811T00Z
+      path: /home/jonggyunkim/runs/s3/HRRRCast-live/obsdb/asos/20260811T00Z
+      #/home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/asos/20260811T00Z
 
     - type: tempest
-      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/tempest/20260811T00Z
+      path: /home/jonggyunkim/runs/s3/HRRRCast-live/obsdb/tempest/20260811T00Z
+      #/home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/tempest/20260811T00Z
 
     - type: grenade
-      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/grenade/20260811T00Z
+      path: /home/jonggyunkim/runs/s3/HRRRCast-live/obsdb/grenade/20260811T00Zxs
+      #/home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/grenade/20260811T00Z
 
 # =====================================================
 # LATENT SPACE
@@ -65,11 +95,76 @@ ls3dvar:
 
   enabled: true
 
+  #
+  # latent | pca   (driver --control overrides)
+  # pca = structured B: channel EOFs x Gaussian horizontal correlation
+  #
   control_vector: latent
 
-  sigma_b: 100.0
+  nmodes: 65
 
+  corr_length: 1.0          # latent cells (~8 model cells)
+
+  #
+  # Background error.
+  # Held-out tests (2h obs, to be re-tuned with windowed obs):
+  #   latent control: 3-10 ;  pca control: 10 with L=1
+  #
+  sigma_b: 10.0
+
+  #
+  # Default minimum
+  #
   minimum_observation_error: 0.5
+
+  #
+  # Observation errors
+  #
+  observation_errors:
+
+    airTemperatureAt2M: 1.0
+
+    dewPointTemperatureAt2M: 1.5
+
+    #
+    # 125.0 = assimilated (height-corrected operator)
+    # 1000000.0 = effectively not assimilated, still verified
+    #
+    stationPressure: 50.0
+
+  #
+  # Observation filtering (|O-B| thresholds, obs units)
+  #
+  observation_filter:
+
+    enabled: true
+
+    type: innovation
+
+    thresholds:
+
+      airTemperatureAt2M: 10.0
+
+      dewPointTemperatureAt2M: 15.0
+
+      #
+      # Temporary: tightened from 2000 Pa until the station-height
+      # correction is in pres_observation_operator.
+      #
+      stationPressure: 200.0
+
+  #
+  # Future bias correction support
+  #
+  bias_correction:
+
+    enabled: false
+
+    airTemperatureAt2M: false
+
+    dewPointTemperatureAt2M: false
+
+    stationPressure: false
 
 # =====================================================
 # DATA ASSIMILATION
@@ -93,6 +188,9 @@ optimizer:
 
 outputs:
 
+  #
+  # per-run subdirectories (sb*/, pca_L*_sb*/) are created by the driver
+  #
   directory: ./output/test_20260811_00
 
   save_latent: true
@@ -106,18 +204,6 @@ outputs:
   save_increment_netcdf: true
 
   save_coefficients: true
-
-forecast_engine:
-
-  type: hrrrcast
-
-  model_path: /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/net-diffusion/model.keras
-
-  use_diffusion: true
-
-  num_members: 1
-
-  member: 0
 
 # =====================================================
 # VALIDATION

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Optional
 
 import numpy as np
 
@@ -8,7 +9,7 @@ import numpy as np
 # =====================================================
 
 @dataclass
-class T2MObservation:
+class SurfaceObservation:
 
     station: str
 
@@ -16,18 +17,30 @@ class T2MObservation:
 
     lon: float
 
+    variable: str
+
     value: float
 
     error: float = 1.0
 
     source: str = "unknown"
 
+    #
+    # observation valid time, numpy datetime64[s] (None if not in file)
+    #
+    time: Optional[np.datetime64] = None
+
+    #
+    # station elevation [m] (None if not in file); for pressure height correction
+    #
+    elevation: Optional[float] = None
+
 
 # =====================================================
 # OBS SET
 # =====================================================
 
-class T2MObservationSet:
+class SurfaceObservationSet:
 
     def __init__(
         self,
@@ -36,194 +49,52 @@ class T2MObservationSet:
 
         self.observations = observations
 
-    # =================================================
-    # VALUES
-    # =================================================
-
     def values(self):
-
-        return np.array(
-
-            [
-                obs.value
-                for obs in self.observations
-            ],
-
-            dtype=np.float32,
-        )
-
-    # =================================================
-    # ERRORS
-    # =================================================
+        return np.array([obs.value for obs in self.observations], dtype=np.float32)
 
     def errors(self):
-
-        return np.array(
-
-            [
-                obs.error
-                for obs in self.observations
-            ],
-
-            dtype=np.float32,
-        )
-
-    # =================================================
-    # LATITUDES
-    # =================================================
+        return np.array([obs.error for obs in self.observations], dtype=np.float32)
 
     def latitudes(self):
-
-        return np.array(
-
-            [
-                obs.lat
-                for obs in self.observations
-            ],
-
-            dtype=np.float32,
-        )
-
-    # =================================================
-    # LONGITUDES
-    # =================================================
+        return np.array([obs.lat for obs in self.observations], dtype=np.float32)
 
     def longitudes(self):
-
-        return np.array(
-
-            [
-                obs.lon
-                for obs in self.observations
-            ],
-
-            dtype=np.float32,
-        )
-
-    # =================================================
-    # STATIONS
-    # =================================================
+        return np.array([obs.lon for obs in self.observations], dtype=np.float32)
 
     def stations(self):
+        return [obs.station for obs in self.observations]
 
-        return [
+    def times(self):
+        return np.array(
+            [obs.time if obs.time is not None else np.datetime64("NaT")
+             for obs in self.observations],
+            dtype="datetime64[s]",
+        )
 
-            obs.station
-
-            for obs in self.observations
-
-        ]
-
-    # =================================================
-    # COUNT
-    # =================================================
+    def filter_variable(
+        self,
+        variable,
+    ):
+        return SurfaceObservationSet(
+            [obs for obs in self.observations if obs.variable == variable]
+        )
 
     def count(self):
+        return len(self.observations)
 
-        return len(
-            self.observations
-        )
-
-    # =================================================
-    # SOURCE COUNTS
-    # =================================================
-
-    def source_counts(self):
-
+    def variable_counts(self):
         counts = {}
-
         for obs in self.observations:
-
-            counts[
-                obs.source
-            ] = (
-
-                counts.get(
-                    obs.source,
-                    0,
-                )
-
-                + 1
-            )
-
+            counts[obs.variable] = counts.get(obs.variable, 0) + 1
         return counts
 
-    # =================================================
-    # SUMMARY
-    # =================================================
-
     def summary(self):
-
         print()
-
-        print(
-            "=" * 80
-        )
-
-        print(
-            "T2M OBSERVATIONS"
-        )
-
-        print(
-            "=" * 80
-        )
-
+        print("=" * 80)
+        print("SURFACE OBSERVATIONS")
+        print("=" * 80)
+        print("count:", self.count())
         print()
-
-        print(
-            "count:",
-            self.count()
-        )
-
+        for variable, count in sorted(self.variable_counts().items()):
+            print(f"{variable:30s} {count:8d}")
         print()
-
-        for source, count in (
-            self.source_counts().items()
-        ):
-
-            print(
-                f"{source:12s} "
-                f"{count:6d}"
-            )
-
-        print()
-
-    # =================================================
-    # DETAILED SUMMARY
-    # =================================================
-
-    def detailed_summary(self):
-
-        print()
-
-        print(
-            "=" * 80
-        )
-
-        print(
-            "T2M OBSERVATIONS"
-        )
-
-        print(
-            "=" * 80
-        )
-
-        print()
-
-        for obs in self.observations:
-
-            print(
-
-                f"{obs.station:12s} "
-
-                f"{obs.source:10s} "
-
-                f"lat={obs.lat:8.3f} "
-
-                f"lon={obs.lon:9.3f} "
-
-                f"T={obs.value:7.2f} "
-
-                f"err={obs.error:5.2f}"
-
-            )

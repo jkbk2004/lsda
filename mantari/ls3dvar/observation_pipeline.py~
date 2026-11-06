@@ -1,0 +1,156 @@
+import tensorflow as tf
+
+from mantari.observation_provider import (
+    ObservationProvider,
+)
+
+from mantari.station_mapper import (
+    build_station_indices,
+)
+
+from mantari.ls3dvar.observation_filter import (
+    ObservationFilter,
+)
+
+
+def load_observations(
+    cfg,
+):
+    """
+    Load observations and organize by variable.
+
+    NOTE:
+    Innovation-based filtering is NOT applied here,
+    because H(xb) does not exist yet.
+
+    Filtering should be applied later in the driver
+    after the background forecast and innovations
+    have been computed.
+    """
+
+    provider = ObservationProvider()
+
+    obs_set = provider.from_config(
+        cfg
+    )
+
+    obs_filter = ObservationFilter(
+        cfg
+    )
+
+    # =================================================
+    # T2M
+    # =================================================
+
+    t2m_obs = [
+        obs
+        for obs in obs_set.observations
+        if (
+            obs.variable
+            == "airTemperatureAt2M"
+        )
+    ]
+
+    # =================================================
+    # D2M
+    # =================================================
+
+    d2m_obs = [
+        obs
+        for obs in obs_set.observations
+        if (
+            obs.variable
+            == "dewPointTemperatureAt2M"
+        )
+    ]
+
+    # =================================================
+    # Station Pressure
+    # =================================================
+
+    ps_obs = [
+        obs
+        for obs in obs_set.observations
+        if (
+            obs.variable
+            == "stationPressure"
+        )
+    ]
+
+    # =================================================
+    # Grid Mapping
+    # =================================================
+
+    t2m_y, t2m_x = build_station_indices(
+        type(obs_set)(
+            t2m_obs
+        ),
+        cfg["hrrr_npz"],
+    )
+
+    d2m_y, d2m_x = build_station_indices(
+        type(obs_set)(
+            d2m_obs
+        ),
+        cfg["hrrr_npz"],
+    )
+
+    ps_y, ps_x = build_station_indices(
+        type(obs_set)(
+            ps_obs
+        ),
+        cfg["hrrr_npz"],
+    )
+
+    return {
+
+        # -----------------------------------------
+        # Filter object
+        # -----------------------------------------
+        "filter": obs_filter,
+
+        # -----------------------------------------
+        # T2M
+        # -----------------------------------------
+        "t2m_obs": t2m_obs,
+
+        "t2m_y": tf.constant(
+            t2m_y,
+            dtype=tf.int32,
+        ),
+
+        "t2m_x": tf.constant(
+            t2m_x,
+            dtype=tf.int32,
+        ),
+
+        # -----------------------------------------
+        # D2M
+        # -----------------------------------------
+        "d2m_obs": d2m_obs,
+
+        "d2m_y": tf.constant(
+            d2m_y,
+            dtype=tf.int32,
+        ),
+
+        "d2m_x": tf.constant(
+            d2m_x,
+            dtype=tf.int32,
+        ),
+
+        # -----------------------------------------
+        # Pressure
+        # -----------------------------------------
+        "ps_obs": ps_obs,
+
+        "ps_y": tf.constant(
+            ps_y,
+            dtype=tf.int32,
+        ),
+
+        "ps_x": tf.constant(
+            ps_x,
+            dtype=tf.int32,
+        ),
+    }

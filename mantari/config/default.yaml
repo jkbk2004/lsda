@@ -34,9 +34,11 @@ forecast_engine:
 
 observations:
 
-  variable: airTemperatureAt2M
+  variables:
 
-  forecast_channel: 123
+    - airTemperatureAt2M
+
+    - dewPointTemperatureAt2M
 
   interpolation: nearest
 

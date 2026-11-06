@@ -13,6 +13,14 @@ def compute_cost(
     sigma_b,
     operator,
 ):
+    """
+    Backward-compatible observation cost.
+
+    Works for either:
+      - T2M only
+      - D2M only
+    """
+
     forecast = runtime.forecast_only(
         latent_current,
         state,
@@ -51,8 +59,10 @@ def compute_cost(
         )
     )
 
+    J = Jb + Jo
+
     return (
-        Jb + Jo,
+        J,
         Jb,
         Jo,
         innovation,
