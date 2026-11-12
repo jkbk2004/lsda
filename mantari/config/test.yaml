@@ -8,8 +8,7 @@ case_name: test_20260811_00
 # INPUTS
 # =====================================================
 
-hrrr_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun/20260811/00/background_20260811_00_from_23z_f01.npz
-#/home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/hrrr_20260811_00.npz
+hrrr_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/hrrr_20260811_00.npz
 
 gfs_npz: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00/gfs_20260811_00.npz
 
@@ -25,11 +24,27 @@ forecast_engine:
 
   model_path: /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/net-diffusion/model.keras
 
+
   use_diffusion: true
 
   num_members: 1
 
   member: 0
+
+# =====================================================
+# CHANNEL NORMALIZATION (ls3dvar/channels.py)
+# =====================================================
+#
+# Needed for any channel beyond PRES/MSLMA/T2M/D2M (wind obs, U10/V10/TMP_850
+# blocks, physical-unit verification). Read from the stats file if its layout
+# is recognised (validated against the known T2M stats), else set explicitly.
+#
+normalize_stats_nc: /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live/net-diffusion/normalize-stats.nc
+
+channel_stats: {}
+#  UGRD10M: {mean: ..., std: ...}
+#  VGRD10M: {mean: ..., std: ...}
+#  TMP_850: {mean: ..., std: ...}
 
 # =====================================================
 # OBSERVATIONS
@@ -45,13 +60,34 @@ observations:
 
     - stationPressure
 
+    - windEastwardAt10M
+
+    - windNorthwardAt10M
+
   interpolation: nearest
+
+  #
+  # 10-m wind: obs are earth-relative. auto = compare O-B with the model U10/V10
+  # taken as earth- vs grid-relative (Lambert, rotated by the local grid angle)
+  # and use the lower; the choice is printed ("-> wind_rotation = ...").
+  # Fix it here once known: earth | grid
+  #
+  wind_rotation: grid
 
   #
   # stationPressure: model p_sfc moved hydrostatically from model terrain
   # (hrrr npz OROG_raw) to station elevation (IODA MetaData/stationElevation)
   #
   pressure_height_correction: true
+
+  #
+  # T2M / D2M: move the model value from model terrain to station elevation,
+  #   T_stn = T_model - lapse * (z_stn - z_model)      (dz rms ~35 m, up to ~200 m)
+  #
+  temperature_height_correction:
+    enabled: false
+    t2m_lapse_k_per_km: 6.5
+    d2m_lapse_k_per_km: 1.8
 
   #
   # Analysis-time window (ls3dvar/observation_time.py)
@@ -70,16 +106,13 @@ observations:
   providers:
 
     - type: asos
-      path: /home/jonggyunkim/runs/s3/HRRRCast-live/obsdb/asos/20260811T00Z
-      #/home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/asos/20260811T00Z
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/asos/20260811T00Z
 
     - type: tempest
-      path: /home/jonggyunkim/runs/s3/HRRRCast-live/obsdb/tempest/20260811T00Z
-      #/home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/tempest/20260811T00Z
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/tempest/20260811T00Z
 
     - type: grenade
-      path: /home/jonggyunkim/runs/s3/HRRRCast-live/obsdb/grenade/20260811T00Zxs
-      #/home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/grenade/20260811T00Z
+      path: /home/jonggyunkim/runs/s3/letkf_demo/runs/obsdb/grenade/20260811T00Z
 
 # =====================================================
 # LATENT SPACE
@@ -95,15 +128,42 @@ ls3dvar:
 
   enabled: true
 
+  # ---------------------------------------------------
+  # Analysis run settings (frozen_v1). Every key here is a driver option;
+  # a command-line flag of the same name still overrides it.
+  # ---------------------------------------------------
   #
-  # latent | pca   (driver --control overrides)
+  # latent | pca | blocks
   # pca = structured B: channel EOFs x Gaussian horizontal correlation
   #
-  control_vector: latent
+  control_vector: pca
 
   nmodes: 65
 
-  corr_length: 1.0          # latent cells (~8 model cells)
+  corr_length: 1.0          # latent cells (~8 model cells); a list = sweep
+
+  outer_loops: 2
+
+  max_iterations: 40
+
+  #
+  # hybrid state-space blocks: var, sigma (physical units), L (model cells), mask (land|none)
+  #
+  blocks:
+    - {var: T2M,  sigma: 0.4,  L: 10, mask: land}
+    - {var: D2M,  sigma: 1.2,  L: 10, mask: land}
+    - {var: PRES, sigma: 40.0, L: 10, mask: none}
+    - {var: U10,  sigma: 1.5,  L: 10, mask: land}
+    - {var: V10,  sigma: 1.5,  L: 10, mask: land}
+
+  #
+  # verification hold-out for single analyses (cycling sets this from cycling.holdout_stations)
+  #   holdout_stations "k/K" : stations with crc32(id) % K == k never assimilated (stable)
+  #   holdout               : random fraction of locations (used when holdout_stations is null)
+  #
+  holdout_stations: null
+  holdout: 0.0
+  seed: 0
 
   #
   # Background error.
@@ -122,7 +182,7 @@ ls3dvar:
   #
   observation_errors:
 
-    airTemperatureAt2M: 1.0
+    airTemperatureAt2M: 1.5
 
     dewPointTemperatureAt2M: 1.5
 
@@ -132,9 +192,41 @@ ls3dvar:
     #
     stationPressure: 50.0
 
+    #
+    # 10-m wind components [m/s]
+    #
+    windEastwardAt10M: 2.0
+
+    windNorthwardAt10M: 2.0
+
   #
   # Observation filtering (|O-B| thresholds, obs units)
   #
+  # ---------------------------------------------------
+  # obs_qc: spatial / network QC after the background check (ls3dvar/obs_qc.py)
+  # ---------------------------------------------------
+  obs_qc:
+
+    enabled: true
+
+    blacklist:
+      stations: []                 # stationIdentification strings
+      networks: {}                 # e.g. {dewPointTemperatureAt2M: [tempest]}  ("all" = every variable)
+
+    network_check:
+      k: 3.0                       # |O-B - network median| > k * sigma_o  -> reject
+
+    buddy:
+      radius_km: 75.0              # ~90 km mean station spacing on the test subdomain
+      min_buddies: 2
+      k: 2.0                       # |O-B - median(neighbours)| > k * max(sigma_o, spread) -> reject
+      max_reject_fraction: 0.2
+
+    error_scale:                   # sigma_o multiplier per network (or {variable: scale})
+      asos: 1.0
+      tempest: 1.5
+      grenade: 1.0
+
   observation_filter:
 
     enabled: true
@@ -151,7 +243,11 @@ ls3dvar:
       # Temporary: tightened from 2000 Pa until the station-height
       # correction is in pres_observation_operator.
       #
-      stationPressure: 200.0
+      stationPressure: 300.0
+
+      windEastwardAt10M: 10.0
+
+      windNorthwardAt10M: 10.0
 
   #
   # Future bias correction support
@@ -212,3 +308,31 @@ outputs:
 compare_to_operational: true
 
 operational_reference_dir: /home/jonggyunkim/runs/s3/HRRRCast-live/subrun.ref/20260811/00
+
+# =====================================================
+# CYCLING (standalone cycle_ls3dvar.sh; environment variables override)
+# =====================================================
+cycling:
+
+  repo: /home/jonggyunkim/runs/s3/wxbox_cylc/external/HRRRCast-live
+  data: /home/jonggyunkim/runs/s3/HRRRCast-live
+  reference_dir: /home/jonggyunkim/runs/s3/HRRRCast-live/reference/hrrr_ana
+  obsdb_root: /home/jonggyunkim/runs/s3/HRRRCast-live/obsdb
+  obs_types: [asos, tempest, grenade]
+
+  experiment_dir: /home/jonggyunkim/runs/s3/HRRRCast-live/experiments/frozen_v1
+
+  leads: [1, 2, 3]
+
+  #
+  # fixed independent verification stations (never assimilated); null = assimilate all
+  #
+  holdout_stations: "0/5"
+
+  verify_qc: true             # verification uses the analysis QC (same obs for an and bg)
+  verify_config: null         # null = per-cycle config; a path = same QC/operators across experiments
+
+  blend: false
+  blend_args: "--cutoff-km 1000 --pmax 850 --weight 1.0"
+
+  step_timeout: 900           # s; a hung GPU step is killed and retried (3 tries)

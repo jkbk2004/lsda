@@ -1,0 +1,56 @@
+# =====================================================
+# plot_ls3dvar_cycling.py configuration
+#   python plot_ls3dvar_cycling.py plot_ls3dvar.yaml
+# =====================================================
+
+experiment_dir: /home/jonggyunkim/runs/s3/HRRRCast-live/experiments/ls3dvar_cycling
+reference_dir:  /home/jonggyunkim/runs/s3/HRRRCast-live/reference/hrrr_ana
+obsdb_root:     /home/jonggyunkim/runs/s3/HRRRCast-live/obsdb
+obs_types: [asos, tempest, grenade]
+
+output_dir: /home/jonggyunkim/runs/s3/HRRRCast-live/experiments/ls3dvar_cycling/figures
+
+#
+# empty / omitted = every cycle directory with an analysis.npz
+#
+cycles: []
+
+leads: [1, 2, 3]
+
+#
+# channel names: surface vars (T2M, D2M, PRES, MSLMA, REFC, CAPE, ...) or
+# pressure-level vars as VAR_LEVEL (TMP_850, SPFH_700, UGRD_250, ...)
+# T2M / D2M / PRES / MSLMA are plotted in physical units; others in
+# normalized (sigma) units unless listed under norm_stats below.
+#
+variables: [T2M, D2M, PRES, TMP_850, CAPE, REFC]
+
+#
+# extra variables verified against the HRRR analysis, computed from the npz states
+# (lead 0 = background/analysis, lead L = fcst_bg/an_fLL). Adds a third row to
+# verification_rms_vs_lead.png, a third panel to the improvement bars, and writes
+# truth_extra_vars.csv. A wrong name prints the closest channel names.
+#
+truth_vars: [TMP_850, UGRD10M, VGRD10M]
+
+plots:
+  increment: true          # background | analysis | increment (+ O-B dots)
+  obs_overlay: true        # station O-B on the increment panel (needs netCDF4)
+  forecast_impact: true    # without | with | difference | error reduction vs HRRR ana
+  spectra: true            # increment / forecast-difference spectra, retention by scale
+  verification: true       # rms vs lead, improvement bars, per-cycle series (+ truth_vars row)
+
+#
+# extra normalized -> physical conversions:  NAME: [mean, std, unit]
+# (values from net-diffusion/normalize-stats.nc)
+#
+norm_stats: {}
+#  TMP_850: [mean, std, K]
+#  UGRD10M: [mean, std, m/s]
+#  VGRD10M: [mean, std, m/s]
+
+coastline: true
+terrain_contours: true
+terrain_levels: [500, 1000, 1500, 2000]
+grid_km: 3.0
+dpi: 150

@@ -22,6 +22,8 @@ VARIABLES = {
     "t2m": "airTemperatureAt2M",
     "d2m": "dewPointTemperatureAt2M",
     "ps": "stationPressure",
+    "u10": "windEastwardAt10M",
+    "v10": "windNorthwardAt10M",
 }
 
 

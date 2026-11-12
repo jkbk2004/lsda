@@ -12,6 +12,8 @@ from mantari.observations import (
 
 ELEVATION_KEYS = ("stationElevation", "height", "elevation", "heightOfStation")
 
+WIND_VARIABLES = ("windEastwardAt10M", "windNorthwardAt10M")
+
 
 def _read_times(meta, n):
     """
@@ -161,6 +163,32 @@ class ObservationProvider:
                     & np.isfinite(lon)
                     & (value > 180.0)
                     & (value < 340.0)
+                )
+
+                for i in np.where(good)[0]:
+                    observations.append(make(i, variable, value[i], error[i]))
+
+            # -------------------------------------------
+            # 10-m wind (earth-relative components, m/s)
+            # -------------------------------------------
+
+            for variable in WIND_VARIABLES:
+
+                if variable not in obsv:
+                    continue
+
+                value = np.asarray(obsv[variable].values, np.float64)
+
+                if errs is not None and variable in errs:
+                    error = errs[variable].values
+                else:
+                    error = np.ones_like(value, dtype=np.float32)
+
+                good = (
+                    np.isfinite(value)
+                    & np.isfinite(lat)
+                    & np.isfinite(lon)
+                    & (np.abs(value) < 75.0)
                 )
 
                 for i in np.where(good)[0]:

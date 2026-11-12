@@ -40,6 +40,28 @@ PRES block is the only control (latent untouched):
     --control blocks --block T2M:1.0:40 ...      (no latent block)
     --block T2M:0.8:40:land    (amplitude x land fraction from hrrr npz LAND_raw)
 
+Observations: T2M, D2M, station pressure and 10-m wind (windEastwardAt10M /
+windNorthwardAt10M, earth-relative). Wind operator: model U10/V10 channels
+(names from the npz, stats from channel_stats / normalize_stats_nc), rotated
+grid->earth if observations.wind_rotation = grid (auto: picks the lower O-B).
+    --block U10:1.5:10:land --block V10:1.5:10:land     (m/s, model cells)
+Any channel can be a block: --block TMP_850:0.5:60 (needs its stats).
+
+Pseudo-observations / insertion from the --truth-npz reference (fake OSSE; e.g.
+the HRRR analysis valid at the analysis time). Config ls3dvar.pseudo_obs / ls3dvar.insert,
+or on the command line:
+    --pseudo-obs REFC:5:0      superobs of reference REFC, error 5 dBZ, floor 0 dBZ
+    --pseudo-obs SPFH_850:0.001   (any channel with stats; error in physical units)
+    --pseudo-box 8             superob tile size, model cells (8 x 3 km = 24 km)
+    --insert REFC --insert-weight 1.0   overwrite channel(s) with the reference after the solve
+REFC from MRMS instead of the reference (ls3dvar.refc_source or --refc-source mrms):
+    --refc-source mrms --mrms-dir DATA/mrms [--mrms-field refc_t_mean]
+reads DIR/YYYYMMDDTHHZ/mrms_YYYYMMDD_HH.npz (mrms_stage.py) at the analysis time and uses it
+for REFC in --pseudo-obs and --insert (no radar coverage -> REFC left as is / tile dropped).
+Pseudo-obs need a block on the same channel to move it directly (--block REFC:10:4); the
+latent part alone barely changes REFC. Pseudo-obs are never held out and do not enter the
+station reports; scores against the reference at lead 0 become circular for those channels.
+
 --holdout F withholds a random fraction F of observation LOCATIONS (same
 grid points removed for all variables). The minimization never sees them;
 O-B -> O-A on the held-out set is the honest score for choosing sigma_b.
@@ -72,8 +94,15 @@ from mantari.ls3dvar.operators import (  # noqa: E402
     station_height_offsets,
     make_station_pressure_operator,
 )
-from mantari.ls3dvar.objective_t2m_d2m_ps import compute_cost_t2m_d2m_ps  # noqa: E402
-from mantari.ls3dvar.solver_t2m_d2m_ps import LS3DVARSolver  # noqa: E402
+from mantari.ls3dvar.solver_multi import LS3DVARMultiSolver  # noqa: E402
+from mantari.ls3dvar.obs_qc import ObsQC  # noqa: E402
+from mantari.ls3dvar.station_split import parse_spec, is_heldout  # noqa: E402
+from mantari.ls3dvar.operators import make_lapse_operator, lapse_settings  # noqa: E402
+from mantari.ls3dvar.operators import make_wind_operator, make_channel_operator  # noqa: E402
+from mantari.ls3dvar.operators import make_superob_operator, superob_boxes  # noqa: E402
+from mantari.ls3dvar.channels import (  # noqa: E402
+    channel_names, resolve_name, ChannelStats, grid_rotation, unit_of,
+)
 from mantari.ls3dvar.latent_bmatrix import (  # noqa: E402
     LatentBMatrix, ControlSpaceRuntime, HybridControlRuntime,
 )
@@ -104,7 +133,10 @@ VARIABLES = {
     "airTemperatureAt2M": (t2m_observation_operator, "t2m"),
     "dewPointTemperatureAt2M": (d2m_observation_operator, "d2m"),
     "stationPressure": (pres_observation_operator, "ps"),
+    "windEastwardAt10M": (None, "u10"),          # operator built at run time (channels, rotation)
+    "windNorthwardAt10M": (None, "v10"),
 }
+DEFAULT_OBS_ERROR = {"windEastwardAt10M": 2.0, "windNorthwardAt10M": 2.0}
 
 
 def banner(title):
@@ -119,15 +151,116 @@ def rms(x):
 
 
 def obs_vectors(obs_list, sigma):
+    """sigma: scalar, or per-obs array (network error scaling)"""
     y = tf.constant(np.array([o.value for o in obs_list], np.float32))
-    s = tf.constant(np.full(len(obs_list), sigma, np.float32))
+    s = np.asarray(sigma, np.float32)
+    s = tf.constant(np.full(len(obs_list), s, np.float32) if s.ndim == 0 else s)
     return y, s
+
+
+# yaml key (under ls3dvar:)  ->  argparse dest.  Command-line flags win over the yaml.
+CONFIG_ARGS = {
+    "control_vector": "control", "nmodes": "nmodes", "corr_length": "corr_length",
+    "sigma_b": "sigma_b", "blocks": "block", "outer_loops": "outer", "max_iterations": "maxiter",
+    "holdout": "holdout", "holdout_stations": "holdout_stations", "fold": "fold", "seed": "seed",
+    "ps_sigma": "ps_sigma", "ps_corr_length": "ps_corr_length", "near_radius": "near_radius",
+}
+LIST_ARGS = {"corr_length", "sigma_b", "ps_corr_length"}
+
+
+def block_spec(b):
+    """yaml block -> 'CH:SIGMA:L[:land]'  (accepts the string form or {var, sigma, L, mask})"""
+    if isinstance(b, str):
+        return b
+    spec = f"{b['var']}:{b['sigma']}:{b['L']}"
+    return spec + (":land" if str(b.get("mask", "")).lower() == "land" else "")
+
+
+def apply_config_defaults(ap, args, cfg):
+    """fill every option NOT given on the command line from cfg['ls3dvar'] (see CONFIG_ARGS)"""
+    given = set()
+    for a in ap._actions:
+        for opt in a.option_strings:
+            if any(t == opt or t.startswith(opt + "=") for t in sys.argv[1:]):
+                given.add(a.dest)
+    ls = cfg.get("ls3dvar", {}) or {}
+    used = []
+    for key, dest in CONFIG_ARGS.items():
+        if dest in given or key not in ls or ls[key] is None:
+            continue
+        v = ls[key]
+        if dest == "block":
+            v = [block_spec(b) for b in (v or [])]
+        elif dest in LIST_ARGS and not isinstance(v, (list, tuple)):
+            v = [v]
+        setattr(args, dest, v)
+        used.append(key)
+    print("run settings: " + "  ".join(
+        f"{d}={getattr(args, d)}" for d in ("control", "nmodes", "corr_length", "sigma_b", "outer",
+                                           "maxiter", "holdout", "holdout_stations", "fold", "seed")))
+    for b in args.block:
+        print(f"  block {b}")
+    print(f"  (from config: {', '.join(used) or 'none'}; from command line: "
+          f"{', '.join(sorted(given - {'config', 'truth_npz', 'analysis_out'})) or 'none'})")
+
+
+def pseudo_settings(args, cfg):
+    """
+    pseudo-obs / insertion settings; command-line flags replace the config lists.
+      ls3dvar.pseudo_obs: {enabled, box, channels: [{var, error, floor}]}
+      ls3dvar.insert:     {channels: [..], weight}
+    returns (po_specs [(name, error, floor|None)], box, insert_names [..], insert_weight)
+    """
+    ls = cfg.get("ls3dvar", {}) or {}
+    pcfg = ls.get("pseudo_obs") or {}
+    icfg = ls.get("insert") or {}
+    po = []
+    if args.pseudo_obs:
+        for spec in args.pseudo_obs:
+            p = spec.split(":")
+            po.append((p[0], float(p[1]), float(p[2]) if len(p) > 2 and p[2] != "" else None))
+    elif pcfg.get("enabled", False):
+        for c in pcfg.get("channels") or []:
+            fl = c.get("floor")
+            po.append((c["var"], float(c["error"]), None if fl is None else float(fl)))
+    box = int(args.pseudo_box or pcfg.get("box", 8))
+    ins = list(args.insert) if args.insert else list(icfg.get("channels") or [])
+    w = float(args.insert_weight if args.insert_weight is not None else icfg.get("weight", 1.0))
+    return po, box, ins, w
+
+
+def refc_source_settings(args, cfg):
+    """(source 'truth'|'mrms', mrms_dir, field) from --refc-source/--mrms-dir or ls3dvar.refc_source"""
+    rc = (cfg.get("ls3dvar", {}) or {}).get("refc_source") or {}
+    if isinstance(rc, str):
+        rc = {"source": rc}
+    src = args.refc_source or rc.get("source", "truth")
+    return src, args.mrms_dir or rc.get("dir"), args.mrms_field or rc.get("field", "refc_t_mean")
+
+
+def load_mrms_refc(mrms_dir, when, field, shape):
+    """MRMS REFC (dBZ, NaN = no coverage) on the model grid at analysis time `when`."""
+    t = np.datetime64(str(when).replace(" ", "T"), "h").astype(object)
+    p = Path(mrms_dir) / f"{t:%Y%m%dT%HZ}" / f"mrms_{t:%Y%m%d_%H}.npz"
+    if not p.exists():
+        raise SystemExit(f"MRMS file missing: {p}  (run mrms_stage.py for this hour)")
+    z = np.load(p, allow_pickle=True)
+    f = np.asarray(z[field], np.float32)
+    if f.shape != tuple(shape):
+        raise SystemExit(f"MRMS grid {f.shape} != model grid {tuple(shape)} ({p})")
+    return f, p
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sigma-b", type=float, nargs="+", default=None,
                     help="one or more sigma_b values (default: config ls3dvar.sigma_b)")
+    ap.add_argument("--holdout-stations", default=None,
+                    help="k/K: never assimilate stations with crc32(id) %% K == k (stable across "
+                         "cycles); overrides --fold / --holdout. Verify them with verify_state --subset heldout")
+    ap.add_argument("--fold", default=None,
+                    help="k/K: deterministic K-fold split of locations, hold out fold k (0-based); "
+                         "overrides --holdout. Run k=0..K-1 and pool with ls3dvar_station_report")
     ap.add_argument("--holdout", type=float, default=0.2,
                     help="fraction of obs locations withheld for verification (0 = none)")
     ap.add_argument("--seed", type=int, default=0)
@@ -154,6 +287,20 @@ def main():
                     help="grid cells: 'near' = within this distance of an assimilated obs")
     ap.add_argument("--ps-corr-length", type=float, nargs="+", default=[10.0],
                     help="PRES correlation length(s) [model grid cells]")
+    ap.add_argument("--pseudo-obs", action="append", default=[],
+                    help="CH:ERROR[:FLOOR] superobs of channel CH from --truth-npz (repeatable), "
+                         "e.g. REFC:5:0 or SPFH_850:0.001; replaces ls3dvar.pseudo_obs")
+    ap.add_argument("--pseudo-box", type=int, default=None,
+                    help="superob tile size in model cells (default ls3dvar.pseudo_obs.box or 8)")
+    ap.add_argument("--insert", action="append", default=[],
+                    help="channel to overwrite with --truth-npz after the solve (repeatable), "
+                         "e.g. REFC; replaces ls3dvar.insert.channels")
+    ap.add_argument("--insert-weight", type=float, default=None,
+                    help="x_a = (1-w) x_a + w truth on inserted channels (default 1)")
+    ap.add_argument("--refc-source", choices=["truth", "mrms"], default=None,
+                    help="REFC for --pseudo-obs/--insert from the reference (truth) or MRMS")
+    ap.add_argument("--mrms-dir", default=None, help="mrms_stage.py output dir")
+    ap.add_argument("--mrms-field", default=None, help="refc_t_mean (default) | refc_t (max)")
     args = ap.parse_args()
 
     import os
@@ -162,6 +309,7 @@ def main():
     with open(cfg_path) as f:
         cfg = yaml.safe_load(f)
     print(f"config: {cfg_path}")
+    apply_config_defaults(ap, args, cfg)
 
     outdir = Path(cfg["outputs"]["directory"])
     outdir.mkdir(parents=True, exist_ok=True)
@@ -206,46 +354,146 @@ def main():
         print("WARNING: no OROG_raw in hrrr npz -> pressure height correction disabled")
         height_corr = False
 
-    def ps_operator(obs_list, iy, ix, verbose=False):
-        """station-height corrected operator for this exact obs list / order"""
+    lapse = lapse_settings(cfg)
+    if lapse and orog is None:
+        print("WARNING: no OROG_raw -> T2M/D2M height correction disabled")
+        lapse = {}
+
+    def height_operator(key, base, obs_list, iy, ix, verbose=False):
+        """
+        station-height corrected operator for this exact obs list / order:
+          ps      hydrostatic (pressure_height_correction)
+          t2m/d2m lapse rate (observations.temperature_height_correction)
+        returns (op, dz, rebuild) ; (base, None, None) when no correction applies
+        """
+        if key == "ps" and height_corr:
+            rebuild = make_station_pressure_operator
+        elif key in lapse:
+            rebuild = (lambda b, g: (lambda dz: make_lapse_operator(b, dz, g)))(base, lapse[key])
+        else:
+            return base, None, None
         dz, n_missing = station_height_offsets(obs_list, iy.numpy(), ix.numpy(), orog)
         if verbose:
+            extra = f"  lapse {lapse[key] * 1000:.1f} K/km" if key in lapse else ""
             print(f"  height correction: dz = z_stn - z_model  "
                   f"mean={dz.mean():+.1f} m  rms={np.sqrt(np.mean(dz ** 2)):.1f} m  "
-                  f"min={dz.min():+.1f}  max={dz.max():+.1f}  (no elevation: {n_missing})")
-        return make_station_pressure_operator(dz), dz
+                  f"min={dz.min():+.1f}  max={dz.max():+.1f}  (no elevation: {n_missing}){extra}")
+        return rebuild(dz), dz, rebuild
 
+    # ---- 10-m wind operators ---------------------------------------------
+    names = channel_names(hrrr)
+    stats = ChannelStats(cfg, names)
+    wind_ops = {}
+    n_wind = len(obs["u10_obs"]) + len(obs["v10_obs"])
+    if n_wind:
+        try:
+            nu, nv = resolve_name(names, "U10"), resolve_name(names, "V10")
+            su, sv = stats.get(nu), stats.get(nv)
+        except KeyError as e:
+            print(f"\nWARNING: wind obs present but {e}\n-> wind NOT assimilated")
+            nu = None
+        if nu is not None:
+            iu, iv = names.index(nu), names.index(nv)
+            cos_t, sin_t = grid_rotation(hrrr["lats"], hrrr["lons"])
+            cand = {"earth": dict(), "grid": dict(cos_t=cos_t, sin_t=sin_t)}
+            mode = str(cfg.get("observations", {}).get("wind_rotation", "auto")).lower()
+            banner(f"10-M WIND  channels {nu}[{iu}] {nv}[{iv}]  stats u={su} v={sv}")
+            print(f"  grid rotation angle: min {np.degrees(np.arctan2(sin_t, cos_t)).min():+.1f}  "
+                  f"max {np.degrees(np.arctan2(sin_t, cos_t)).max():+.1f} deg")
+            score = {}
+            for m_, kw in cand.items():
+                r2 = []
+                for comp, key in (("u", "u10"), ("v", "v10")):
+                    if obs[f"{key}_obs"]:
+                        op_ = make_wind_operator(comp, iu, iv, su, sv, **kw)
+                        y_ = np.array([o.value for o in obs[f"{key}_obs"]], np.float32)
+                        r2.append(((op_(x_b_tf, obs[f"{key}_y"], obs[f"{key}_x"]).numpy() - y_) ** 2))
+                score[m_] = float(np.sqrt(np.mean(np.concatenate(r2))))
+                print(f"  O-B rms (u,v pooled) with model winds treated as {m_:5s}-relative: "
+                      f"{score[m_]:.3f} m/s")
+            if mode == "auto":
+                mode = min(score, key=score.get)
+            print(f"  -> wind_rotation = {mode}")
+            # implied normalization from obs (sanity check of the stats)
+            for key, ch, (mu, sd) in (("u10", iu, su), ("v10", iv, sv)):
+                if len(obs[f"{key}_obs"]) > 30 and mode == "earth":
+                    xn = x_b[0, obs[f"{key}_y"].numpy(), obs[f"{key}_x"].numpy(), ch]
+                    y_ = np.array([o.value for o in obs[f"{key}_obs"]])
+                    a, b = np.polyfit(xn, y_, 1)
+                    print(f"  {key}: obs ~ {a:.3f} * x_norm + {b:+.3f}   (stats: std {sd:.3f}, "
+                          f"mean {mu:+.3f}; regression slope is biased low by obs/bg error)")
+            for comp, key in (("u", "u10"), ("v", "v10")):
+                wind_ops[key] = make_wind_operator(comp, iu, iv, su, sv, **cand[mode])
+
+    obs_qc = ObsQC(cfg)
+    if obs_qc.enabled:
+        banner("OBS QC (obs_qc): blacklist / network check / buddy check / error scale")
     data = {}
     for var, (op, key) in VARIABLES.items():
         obs_list = obs[f"{key}_obs"]
-        y, s = obs_vectors(obs_list, obs_err_cfg[var])
-        dz = None
-        if key == "ps" and height_corr:
+        if key in ("u10", "v10"):
+            if key not in wind_ops:
+                continue
+            op = wind_ops[key]
+        err = obs_err_cfg.get(var, DEFAULT_OBS_ERROR.get(var, 1.0))
+        y, s = obs_vectors(obs_list, err)
+        dz, rebuild, op_base = None, None, op
+        if (key == "ps" and height_corr) or key in lapse:
             hx_nc = op(x_b_tf, obs[f"{key}_y"], obs[f"{key}_x"])
             print()
-            print(f"stationPressure O-B without height correction: rms="
-                  f"{rms((hx_nc - y).numpy()):.1f} Pa")
-            op, dz = ps_operator(obs_list, obs[f"{key}_y"], obs[f"{key}_x"], verbose=True)
+            print(f"{var} O-B without height correction: rms={rms((hx_nc - y).numpy()):.3f}")
+            op, dz, rebuild = height_operator(key, op_base, obs_list, obs[f"{key}_y"], obs[f"{key}_x"],
+                                              verbose=True)
+            print(f"{var} O-B with    height correction: rms="
+                  f"{rms((op(x_b_tf, obs[f'{key}_y'], obs[f'{key}_x']) - y).numpy()):.3f}")
+            if dz is not None and key in lapse:
+                # empirical lapse: minimise |(H - y) - g dz| -> g* = sum(d dz) / sum(dz^2)
+                d_ = (hx_nc - y).numpy().astype(np.float64)
+                dzz = np.asarray(dz, np.float64)
+                m_ = np.abs(d_) < 5 * np.std(d_)
+                g = float(np.sum(d_[m_] * dzz[m_]) / max(np.sum(dzz[m_] ** 2), 1e-9))
+                r = float(np.corrcoef(d_[m_], dzz[m_])[0, 1])
+                print(f"  empirical lapse from O-B vs dz: {g * 1000:+.2f} K/km  (corr {r:+.2f}, "
+                      f"rms at fit {rms(d_ - g * dzz):.3f}; standard atmosphere +6.5)")
         hx = op(x_b_tf, obs[f"{key}_y"], obs[f"{key}_x"])
         innov = (hx - y).numpy()
 
         banner(f"{var}: O-B INNOVATIONS (n={len(obs_list)})")
         print(obs_filter.innovation_stats(innov))
 
+        def reindex(kept):
+            idx_ = {}
+            yy, xx = build_station_indices(SurfaceObservationSet(kept), cfg["hrrr_npz"])
+            idx_["iy"] = tf.constant(yy, tf.int32)
+            idx_["ix"] = tf.constant(xx, tf.int32)
+            return idx_
+
         if obs_filter.enabled:
             kept = obs_filter.apply(var, obs_list, innov)
             if len(kept) != len(obs_list):
-                yy, xx = build_station_indices(SurfaceObservationSet(kept), cfg["hrrr_npz"])
-                obs[f"{key}_y"] = tf.constant(yy, tf.int32)
-                obs[f"{key}_x"] = tf.constant(xx, tf.int32)
+                ix_ = reindex(kept)
+                obs[f"{key}_y"], obs[f"{key}_x"] = ix_["iy"], ix_["ix"]
                 obs_list = kept
-                y, s = obs_vectors(obs_list, obs_err_cfg[var])
                 if dz is not None:
-                    op, dz = ps_operator(obs_list, obs[f"{key}_y"], obs[f"{key}_x"])
+                    op, dz, rebuild = height_operator(key, op_base, obs_list, obs[f"{key}_y"], obs[f"{key}_x"])
             print(f"after QC: {len(obs_list)}")
 
+        if obs_qc.enabled and obs_list:
+            y, s = obs_vectors(obs_list, err)
+            innov = (op(x_b_tf, obs[f"{key}_y"], obs[f"{key}_x"]) - y).numpy()
+            ObsQC.network_summary(var, obs_list, innov)
+            kept = obs_qc.apply(var, obs_list, innov, err)
+            if len(kept) != len(obs_list):
+                ix_ = reindex(kept)
+                obs[f"{key}_y"], obs[f"{key}_x"] = ix_["iy"], ix_["ix"]
+                obs_list = kept
+                if dz is not None:
+                    op, dz, rebuild = height_operator(key, op_base, obs_list, obs[f"{key}_y"], obs[f"{key}_x"])
+
+        y, s = obs_vectors(obs_list, obs_qc.sigmas(var, obs_list, err) if obs_qc.enabled else err)
+
         data[key] = dict(y=y, s=s, iy=obs[f"{key}_y"], ix=obs[f"{key}_x"], op=op,
-                         n=len(obs_list), dz=dz)
+                         n=len(obs_list), dz=dz, obs=obs_list, rebuild=rebuild)
 
     # ------------------------------------------------------------------
     # Train / held-out split by grid location (shared across variables)
@@ -253,17 +501,30 @@ def main():
     rng = np.random.default_rng(args.seed)
     locs = sorted({(int(a), int(b)) for d in data.values()
                    for a, b in zip(d["iy"].numpy(), d["ix"].numpy())})
-    n_hold = int(round(args.holdout * len(locs)))
-    held = {locs[i] for i in rng.choice(len(locs), n_hold, replace=False)} if n_hold else set()
+    hspec = parse_spec(args.holdout_stations)
+    if hspec:
+        held = {("stn", o.station) for d in data.values() for o in d["obs"] if is_heldout(o.station, hspec)}
+        args.holdout = len(held)            # report: number of held-out stations
+    elif args.fold:
+        k_, K_ = (int(v) for v in args.fold.split("/"))
+        perm = np.random.default_rng(12345).permutation(len(locs))   # fixed: folds never overlap
+        held = {locs[i] for j, i in enumerate(perm) if j % K_ == k_}
+        args.holdout = len(held) / max(len(locs), 1)
+    else:
+        n_hold = int(round(args.holdout * len(locs)))
+        held = {locs[i] for i in rng.choice(len(locs), n_hold, replace=False)} if n_hold else set()
+
+    def held_flag(o, a, b):
+        return ("stn", o.station) in held if hspec else (int(a), int(b)) in held
 
     def split(d, keep_held):
-        m = np.array([((int(a), int(b)) in held) == keep_held
-                      for a, b in zip(d["iy"].numpy(), d["ix"].numpy())], bool)
+        m = np.array([held_flag(o, a, b) == keep_held
+                      for o, a, b in zip(d["obs"], d["iy"].numpy(), d["ix"].numpy())], bool)
         sub = lambda t: tf.boolean_mask(t, m)
         op, dz = d["op"], d.get("dz")
         if dz is not None:                      # operator must follow the subset
             dz = dz[m]
-            op = make_station_pressure_operator(dz)
+            op = d["rebuild"](dz)
         return dict(y=sub(d["y"]), s=sub(d["s"]), iy=sub(d["iy"]), ix=sub(d["ix"]),
                     op=op, n=int(m.sum()), dz=dz)
 
@@ -271,7 +532,10 @@ def main():
     test = {k: split(d, True) for k, d in data.items()} if held else {}
 
     banner("OBSERVATION SPLIT")
-    print(f"locations: {len(locs)}  held out: {len(held)}  (fraction {args.holdout}, seed {args.seed})")
+    if hspec:
+        print(f"station hold-out {args.holdout_stations}: {len(held)} stations never assimilated")
+    else:
+        print(f"locations: {len(locs)}  held out: {len(held)}  (fraction {args.holdout}, seed {args.seed})")
     for k in data:
         print(f"  {k:4s} assimilated={train[k]['n']:5d}  held-out={test[k]['n'] if test else 0:5d}")
 
@@ -291,8 +555,21 @@ def main():
     lengths = args.corr_length if args.control == "pca" else [None]
     if args.control == "ps":                     # backward compatible alias
         args.control = "blocks"
-    BLOCK_STD = {"T2M": (T2M_CHANNEL, T2M_STD), "D2M": (D2M_CHANNEL, D2M_STD),
-                 "PRES": (PRES_CHANNEL, PRES_STD)}
+    class _BlockStd(dict):
+        """name -> (channel, std); any channel with known stats (aliases U10/V10 ok)"""
+        def __missing__(self, key):
+            nm = resolve_name(names, key)
+            val = (names.index(nm), stats.get(nm)[1])
+            self[key] = val
+            return val
+
+        def __contains__(self, key):
+            try:
+                self[key]
+                return True
+            except KeyError:
+                return False
+    BLOCK_STD = _BlockStd()
     block_specs = []                              # list of (name, sigma_phys, [L...])
     land = None
     if "LAND_raw" in hrrr.files:
@@ -302,7 +579,7 @@ def main():
         name, sig, L = parts[:3]
         masked = len(parts) > 3 and parts[3].lower() == "land"
         if name.upper() not in BLOCK_STD:
-            raise SystemExit(f"--block {spec}: channel must be one of {list(BLOCK_STD)}")
+            raise SystemExit(f"--block {spec}: unknown channel or no stats (see channel_stats)")
         if masked and land is None:
             raise SystemExit("--block ...:land needs LAND_raw in the hrrr npz")
         block_specs.append((name.upper(), float(sig), float(L), masked))
@@ -346,8 +623,76 @@ def main():
               f"far-sea {100 * (~near & ~is_land).mean():.1f}%")
         bg_minus_truth = {}
 
-    TRUTH_VARS = (("T2M", T2M_CHANNEL, T2M_STD, "K"), ("D2M", D2M_CHANNEL, D2M_STD, "K"),
-                  ("PRES", PRES_CHANNEL, PRES_STD, "Pa"))
+    # ------------------------------------------------------------------
+    # pseudo-observations / insertion from the reference (fake OSSE)
+    # ------------------------------------------------------------------
+    po_specs, po_box, ins_names, ins_w = pseudo_settings(args, cfg)
+    refc_src, mrms_dir, mrms_field = refc_source_settings(args, cfg)
+    ch_refc = names.index(resolve_name(names, "REFC")) if "REFC" in names else None
+    used = {resolve_name(names, n) for n, *_ in po_specs} | {resolve_name(names, n) for n in ins_names}
+    need_truth = bool(used - ({"REFC"} if refc_src == "mrms" else set()))
+    if need_truth and truth is None:
+        raise SystemExit("pseudo_obs / insert need --truth-npz (reference at the analysis time)")
+    src, src_label = truth, args.truth_npz
+    if used and refc_src == "mrms":
+        mr, mp = load_mrms_refc(mrms_dir, hrrr["init_datetime"], mrms_field, x_b.shape[1:3])
+        mu_r, sd_r = stats.get("REFC")
+        src = (truth if truth is not None else x_b).copy()
+        src[0, ..., ch_refc] = (mr - mu_r) / sd_r                     # NaN where no coverage
+        src_label = f"REFC from MRMS {mp} [{mrms_field}]" + (f", other channels {args.truth_npz}"
+                                                             if truth is not None else "")
+        print(f"\nREFC source: MRMS {mp}  field {mrms_field}  mean {np.nanmean(mr):.3f} dBZ  "
+              f">=20 dBZ {100 * np.nanmean(mr >= 20):.2f}%  no coverage {100 * np.isnan(mr).mean():.1f}%")
+    pseudo, inserts = {}, []
+    if po_specs:
+        banner(f"PSEUDO-OBS from {src_label}  (superob box {po_box} cells ~ {po_box * dx_km:.0f} km)")
+        H_, W_ = x_b.shape[1:3]
+        by, bx = superob_boxes(H_, W_, po_box)
+        truth_tf = tf.constant(src)
+        for name, err, floor in po_specs:
+            nm = resolve_name(names, name)
+            ch = names.index(nm)
+            mu, sd = stats.get(nm)
+            op_ = make_superob_operator(ch, mu, sd, po_box, floor)
+            y_all = op_(truth_tf, tf.constant(by), tf.constant(bx)).numpy()
+            ok = np.isfinite(y_all)
+            iy_, ix_ = tf.constant(by[ok]), tf.constant(bx[ok])
+            y_ = tf.constant(y_all[ok].astype(np.float32))
+            hb = op_(x_b_tf, iy_, ix_).numpy()
+            pseudo[f"po_{nm}"] = dict(y=y_, s=tf.constant(np.full(int(ok.sum()), err, np.float32)),
+                                      iy=iy_, ix=ix_, op=op_, n=int(ok.sum()), dz=None)
+            yv = y_.numpy()
+            ref_raw = np.nan_to_num(src[0, ..., ch] * sd + mu, nan=0.0)
+            msg = (f"  {nm:10s} ch {ch:3d}  n={int(ok.sum()):6d}  error={err:g} {unit_of(nm)}  "
+                   f"floor={floor}  ref mean={yv.mean():.3f}  bg mean={hb.mean():.3f}  "
+                   f"O-B rms={rms(hb - yv):.3f}  (raw ref min {ref_raw.min():.2f} max {ref_raw.max():.2f})")
+            if floor is not None:
+                thr = floor + 5.0
+                msg += (f"\n             tiles > floor+5: ref {100 * (yv > thr).mean():.1f}%  "
+                        f"bg {100 * (hb > thr).mean():.1f}%")
+            print(msg)
+            if not any(resolve_name(names, b[0]) == nm for b in block_specs):
+                print(f"  NOTE: no --block on {nm}: only the latent part can move it (weak for REFC)")
+        train.update(pseudo)
+    for name in ins_names:
+        nm = resolve_name(names, name)
+        inserts.append((nm, names.index(nm)))
+    if inserts:
+        print(f"\nINSERT after the solve: {', '.join(n for n, _ in inserts)}  weight {ins_w:g}  "
+              f"(from {src_label})")
+
+    TRUTH_VARS = [("T2M", T2M_CHANNEL, T2M_STD, "K"), ("D2M", D2M_CHANNEL, D2M_STD, "K"),
+                  ("PRES", PRES_CHANNEL, PRES_STD, "Pa")]
+    for key in ("U10", "V10", "TMP_850", "REFC", "APCP"):
+        try:
+            nm = resolve_name(names, key)
+        except KeyError:
+            continue
+        try:
+            sd_, un_ = stats.get(nm)[1], unit_of(nm)
+        except KeyError:
+            sd_, un_ = 1.0, "sigma"
+        TRUTH_VARS.append((key, names.index(nm), sd_, un_))
 
     bmats = {}
     combos = [(L, sb, Lps) for L in lengths for sb in sigmas for Lps in ps_lengths]
@@ -374,7 +719,7 @@ def main():
             tag = (f"pca_L{L:g}_sb{sigma_b:g}_" if bmat is not None else "") + btag
             print(f"\nHYBRID: latent block={cs.n_z:,}  state blocks={len(blocks)} x {cs.n_blk:,}")
             for _, sg, Lb, n, *_ in blocks:
-                print(f"  {n:10s} sigma={sg * std_of(n):g} {'Pa' if n == 'PRES' else 'K'}  "
+                print(f"  {n:10s} sigma={sg * std_of(n):g} {unit_of(resolve_name(names, n.split('@')[0]))}  "
                       f"L={Lb:g} cells (~{Lb * dx_km:.0f} km)")
         elif args.control == "pca":
             cs = ControlSpaceRuntime(runtime, bmat, latent_b, sigma_b)
@@ -385,7 +730,7 @@ def main():
             ctrl_b = latent_b
             tag = f"sb{sigma_b:g}"
 
-        solver = LS3DVARSolver(cs)
+        solver = LS3DVARMultiSolver(cs)
         ctrl_sigma = sigma_b if args.control == "latent" else 1.0
         to_latent = cs.to_latent if hasattr(cs, "to_latent") else (lambda c: c)
         sb_dir = outdir / tag
@@ -394,29 +739,26 @@ def main():
 
         for outer in range(args.outer):
             banner(f"{tag}   OUTER LOOP {outer}")
-            ctrl_a, result, inner = solver.solve_t2m_d2m_ps(
-                latent_background=ctrl_b,
-                latent_first_guess=first_guess,
-                state=state,
-                t2m_obs_y=train["t2m"]["iy"], t2m_obs_x=train["t2m"]["ix"],
-                t2m_y_obs=train["t2m"]["y"], t2m_sigma_obs=train["t2m"]["s"],
-                d2m_obs_y=train["d2m"]["iy"], d2m_obs_x=train["d2m"]["ix"],
-                d2m_y_obs=train["d2m"]["y"], d2m_sigma_obs=train["d2m"]["s"],
-                ps_obs_y=train["ps"]["iy"], ps_obs_x=train["ps"]["ix"],
-                ps_y_obs=train["ps"]["y"], ps_sigma_obs=train["ps"]["s"],
-                sigma_b=ctrl_sigma,
-                t2m_operator=t2m_observation_operator,
-                d2m_operator=d2m_observation_operator,
-                pres_operator=train["ps"]["op"],
-                objective_function=compute_cost_t2m_d2m_ps,
-                max_iters=args.maxiter,
+            ctrl_a, result, inner = solver.solve(
+                latent_background=ctrl_b, latent_first_guess=first_guess, state=state,
+                groups=train, sigma_b=ctrl_sigma, max_iters=args.maxiter,
             )
             pd.DataFrame(inner).to_csv(sb_dir / f"lbfgs_history_outer_{outer:02d}.csv", index=False)
-            plot_convergence(inner, sb_dir, outer)
+            try:
+                plot_convergence(inner, sb_dir, outer)
+            except Exception as e:                    # noqa: BLE001 (old diagnostics expect JT2M ...)
+                print(f"  (convergence plot skipped: {e})")
             first_guess = ctrl_a
 
         latent_a = to_latent(ctrl_a)
-        x_a = cs.forecast_only(ctrl_a, state).numpy()       # includes PRES block
+        x_a = np.array(cs.forecast_only(ctrl_a, state).numpy(), copy=True)   # includes blocks
+        if inserts:
+            x_pre = x_a.copy()
+            for nm_, ch_ in inserts:
+                new_ = src[0, ..., ch_]
+                x_a[0, ..., ch_] = np.where(np.isfinite(new_),
+                                            (1.0 - ins_w) * x_a[0, ..., ch_] + ins_w * np.nan_to_num(new_),
+                                            x_a[0, ..., ch_])
         inc = x_a - x_b
         dz = (latent_a - latent_b).numpy()
         fit_a_tr = evaluate(x_a, train)
@@ -441,6 +783,21 @@ def main():
                 line += f"   held-out: {fit_b_te[k]:9.4f} -> {fit_a_te[k]:9.4f} ({imp_te:+6.2f}%)"
                 row[f"{k}_heldout_impr_pct"] = imp_te
             print(line)
+        for k, d_ in pseudo.items():
+            ob_ = rms((d_["op"](tf.constant(x_b), d_["iy"], d_["ix"]) - d_["y"]).numpy())
+            oa_ = rms((d_["op"](tf.constant(x_a), d_["iy"], d_["ix"]) - d_["y"]).numpy())
+            imp_ = 100 * (ob_ - oa_) / ob_ if ob_ else 0.0
+            row[f"{k}_impr_pct"] = imp_
+            print(f"  {k:10s} pseudo-obs: {ob_:9.4f} -> {oa_:9.4f} ({imp_:+6.2f}%)"
+                  + ("   (after insertion)" if inserts else ""))
+        if inserts:
+            for nm_, ch_ in inserts:
+                sd_ = stats.get(nm_)[1]
+                print(f"  insert {nm_}: rms change from insertion "
+                      f"{rms((x_a[0, ..., ch_] - x_pre[0, ..., ch_]) * sd_):.3f} {unit_of(nm_)}")
+        row["pseudo_obs"] = ";".join(f"{n}:{e:g}" + (f":{f:g}" if f is not None else "")
+                                     for n, e, f in po_specs)
+        row["insert"] = ";".join(n for n, _ in inserts)
         print(f"  latent increment rms = {rms(dz):.4e}   state increment rms = {rms(inc):.4e} "
               f"sigma   max = {np.abs(inc).max():.4e}")
         print(f"  PRES increment rms = {rms(dps):.1f} Pa   max = {np.abs(dps).max():.1f} Pa")
@@ -451,6 +808,25 @@ def main():
             ob = (d_["op"](tf.constant(x_b), d_["iy"], d_["ix"]) - d_["y"]).numpy()
             oa = (d_["op"](tf.constant(x_a), d_["iy"], d_["ix"]) - d_["y"]).numpy()
             print(f"  {k:4s} mean(H x - y): background {ob.mean():+8.3f}   analysis {oa.mean():+8.3f}")
+
+        # per-station report (O-B, O-A, held-out flag) -> station_report.csv
+        srows = []
+        for k, d_ in data.items():
+            ob = (d_["op"](tf.constant(x_b), d_["iy"], d_["ix"]) - d_["y"]).numpy()
+            oa = (d_["op"](tf.constant(x_a), d_["iy"], d_["ix"]) - d_["y"]).numpy()
+            for j, o in enumerate(d_["obs"]):
+                loc = (int(d_["iy"].numpy()[j]), int(d_["ix"].numpy()[j]))
+                srows.append(dict(variable=k, station=o.station, network=o.source, lat=o.lat, lon=o.lon,
+                                  iy=loc[0], ix=loc[1], held_out=held_flag(o, *loc), sigma_o=float(d_["s"].numpy()[j]),
+                                  omb=float(-ob[j]), oma=float(-oa[j]), fold=args.fold or "", seed=args.seed))
+        for r in obs_qc.rejected:
+            srows.append(dict(r, held_out=False, omb=r["omb"], oma=np.nan, rejected=r["reason"],
+                              fold=args.fold or "", seed=args.seed))
+        sfx = (f"stn{args.holdout_stations.replace('/', 'of')}" if args.holdout_stations else
+               f"fold{args.fold.replace('/', 'of')}" if args.fold else f"seed{args.seed}")
+        srep = sb_dir / f"station_report_{sfx}.csv"
+        pd.DataFrame(srows).to_csv(srep, index=False)
+        print(f"  station report -> {srep}")
 
         if truth is not None:
             print(f"  vs TRUTH   rms(bg-truth) -> rms(an-truth)   "

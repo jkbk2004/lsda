@@ -197,3 +197,113 @@ def make_station_pressure_operator(dz):
         return p * tf.exp(-G * dz / (RD * tv))
 
     return operator
+
+
+# =====================================================
+# GENERIC CHANNEL + 10-M WIND
+# =====================================================
+
+def make_channel_operator(channel, mean, std):
+    """H(x) = x[..., channel] * std + mean at the obs points (physical units)."""
+    channel, mean, std = int(channel), float(mean), float(std)
+
+    def operator(forecast, obs_y, obs_x):
+        return gather_points(forecast[..., channel] * std + mean, obs_y, obs_x)
+
+    return operator
+
+
+def make_wind_operator(component, iu, iv, stats_u, stats_v, cos_t=None, sin_t=None):
+    """
+    10-m wind component in EARTH-relative m/s (obs: windEastwardAt10M / windNorthwardAt10M).
+
+    component : "u" or "v"
+    iu, iv    : channel indices of the model U10 / V10
+    stats_*   : (mean, std) normalization of those channels
+    cos_t/sin_t (H, W): grid rotation (channels.grid_rotation); None = model winds
+                are already earth-relative.
+
+        u_e = u_g cos - v_g sin ,   v_e = u_g sin + v_g cos
+    """
+    iu, iv = int(iu), int(iv)
+    mu_u, sd_u = map(float, stats_u)
+    mu_v, sd_v = map(float, stats_v)
+    rotate = cos_t is not None
+    if rotate:
+        c_f = tf.constant(np.asarray(cos_t, np.float32)[None])
+        s_f = tf.constant(np.asarray(sin_t, np.float32)[None])
+
+    def operator(forecast, obs_y, obs_x):
+        u = gather_points(forecast[..., iu] * sd_u + mu_u, obs_y, obs_x)
+        v = gather_points(forecast[..., iv] * sd_v + mu_v, obs_y, obs_x)
+        if not rotate:
+            return u if component == "u" else v
+        c = gather_points(c_f, obs_y, obs_x)
+        s = gather_points(s_f, obs_y, obs_x)
+        return u * c - v * s if component == "u" else u * s + v * c
+
+    return operator
+
+
+# =====================================================
+# T2M / D2M STATION-HEIGHT (LAPSE-RATE) CORRECTION
+# =====================================================
+
+def make_lapse_operator(base_operator, dz, lapse_k_per_m):
+    """
+    H(x) at the station elevation:  T_stn = T_model - lapse * (z_stn - z_model)
+
+    base_operator : t2m / d2m operator (model value at the grid point, K)
+    dz            : (n_obs,) z_stn - z_model [m], same order as obs_y / obs_x
+    lapse_k_per_m : 0.0065 for T2M, ~0.0018 for D2M (positive = cooler aloft)
+    """
+    corr = tf.constant(-float(lapse_k_per_m) * np.asarray(dz, np.float32), tf.float32)
+
+    def operator(forecast, obs_y, obs_x):
+        return base_operator(forecast, obs_y, obs_x) + corr
+
+    return operator
+
+
+def lapse_settings(cfg):
+    """{'t2m': K/m, 'd2m': K/m} from observations.temperature_height_correction (or {})"""
+    t = (cfg.get("observations", {}) or {}).get("temperature_height_correction") or {}
+    if not t.get("enabled", False):
+        return {}
+    return {"t2m": float(t.get("t2m_lapse_k_per_km", 6.5)) / 1000.0,
+            "d2m": float(t.get("d2m_lapse_k_per_km", 1.8)) / 1000.0}
+
+
+# ----------------------------------------------------------------------------
+# gridded pseudo-observations (superobs of a reference field, e.g. HRRR analysis)
+# ----------------------------------------------------------------------------
+def superob_boxes(H, W, box):
+    """(by, bx) indices of all complete box x box tiles (row-major), as int32 arrays"""
+    ny, nx = H // int(box), W // int(box)
+    by, bx = np.mgrid[0:ny, 0:nx]
+    return by.ravel().astype(np.int32), bx.ravel().astype(np.int32)
+
+
+def make_superob_operator(channel, mean, std, box, floor=None, leak=0.2):
+    """
+    H(x) = box mean of g(x[..., channel] * std + mean) over box x box tiles, sampled at
+    tile indices (by, bx). Apply the SAME operator to the reference field to get y,
+    so obs and model are aggregated identically.
+
+    floor (physical units, e.g. 0 dBZ for REFC): values below the floor are compressed,
+        g(f) = f                              f >= floor
+             = floor + leak * (f - floor)     f <  floor
+      so "no echo" at -10 or -30 dBZ counts (almost) the same, while the gradient stays
+      non-zero (leak) and the analysis can still create an echo where the model has none.
+    """
+    channel, mean, std, box = int(channel), float(mean), float(std), int(box)
+
+    def operator(forecast, obs_y, obs_x):
+        f = forecast[..., channel] * std + mean                       # (1, H, W)
+        if floor is not None:
+            d = f - float(floor)
+            f = float(floor) + tf.maximum(d, 0.0) + float(leak) * tf.minimum(d, 0.0)
+        p = tf.nn.avg_pool2d(f[..., None], ksize=box, strides=box, padding="VALID")[..., 0]
+        return gather_points(p, obs_y, obs_x)
+
+    return operator
